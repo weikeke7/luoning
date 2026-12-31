@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container discuss-page-shell">
+    <section class="panel post-feed-panel discuss-feed-panel">
+        <div class="discuss-feed-toolbar">
+            <div class="discuss-feed-actions">
+                {if condition="!empty($current_user)"}
+                <button type="button" class="primary-btn discuss-create-trigger" data-topic-modal-open>创建话题</button>
+                {else /}
+                <a href="/account/login" class="primary-btn discuss-create-trigger">登录后创建</a>
+                {/if}
+            </div>
+        </div>
+
+        {if condition="$keyword neq ''"}
+        <div class="homepage-keyword-hint discuss-keyword-hint">当前搜索：“{$keyword}”</div>
+        {/if}
+
+        <div class="discuss-list-grid" id="discuss-feed">
+            {volist name="discuss_list" id="topic"}
+            <article class="discuss-list-item" id="topic-{$topic.id}">
+                <div class="discuss-list-head">
+                    <div class="discuss-list-user">
+                        {if condition="$topic.user.avatar neq ''"}
+                        <img src="{$topic.user.avatar}" alt="{$topic.user.nickname}">
+                        {/if}
+                        <div>
+                            <strong>{$topic.user.nickname}</strong>
+                            <span>{$topic.created_at_relative}</span>
+                        </div>
+                    </div>
+                    <div class="discuss-list-metrics">
+                        <span>{$topic.view_count} 浏览</span>
+                        <span>{$topic.post_count} 帖子</span>
+                    </div>
+                </div>
+
+                <div class="discuss-list-body{if condition='!empty($topic.cover)'} has-cover{/if}">
+                    {if condition="!empty($topic.cover)"}
+                    <div class="discuss-list-cover">
+                        <img src="{$topic.cover}" alt="{$topic.title}">
+                    </div>
+                    {/if}
+                    <div class="discuss-list-copy">
+                        <strong>{$topic.title}</strong>
+                        <p>{if condition="$topic.content neq ''"}{$topic.content}{else /}{$topic.summary}{/if}</p>
+                        <em>{$topic.created_at}</em>
+                    </div>
+                </div>
+            </article>
+            {/volist}
+
+            {if condition="empty($discuss_list)"}
+            <div class="empty-state">
+                <h3>还没有符合条件的话题</h3>
+                <p>{if condition="$keyword neq ''"}换个关键词试试，或者直接创建一个新话题。{else /}成为第一个发起讨论的人吧。{/if}</p>
+            </div>
+            {/if}
+        </div>
+
+        <div
+            class="feed-load-state discuss-load-state"
+            id="discuss-load-state"
+            data-page="{$pagination.page}"
+            data-last-page="{$pagination.last_page}"
+            data-keyword="{$keyword}"
+        >
+            {if condition="$pagination.last_page gt 1"}继续滚动加载更多{else /}{/if}
+        </div>
+    </section>
+</main>
+
+{if condition="!empty($current_user)"}
+<div
+    class="discuss-modal"
+    data-topic-modal
+    data-topic-modal-default-open="{if condition='$should_open_discuss_modal'}1{else /}0{/if}"
+    hidden
+>
+    <div class="discuss-modal-backdrop" data-topic-modal-close></div>
+    <section class="discuss-modal-panel">
+        <div class="discuss-modal-head">
+            <div>
+                <span class="detail-tag">创建话题</span>
+                <h2>发起一个新的讨论</h2>
+            </div>
+            <button type="button" class="discuss-modal-close" aria-label="关闭弹窗" data-topic-modal-close>关闭</button>
+        </div>
+
+        <form method="post" action="/discuss/create" class="stack-form discuss-composer-form" data-topic-composer>
+            <input type="hidden" name="media" value="{$discuss_publish_form.media}" data-topic-media-input>
+
+            <label for="discuss-title">话题标题</label>
+            <input
+                id="discuss-title"
+                type="text"
+                name="title"
+                maxlength="30"
+                value="{$discuss_publish_form.title}"
+                placeholder="输入 6-30 个字的话题标题"
+            >
+            <p class="helper-text">建议把问题场景、技术点和关注重点写清楚，更容易收到高质量回复。</p>
+
+            <label for="discuss-content">话题内容</label>
+            <textarea
+                id="discuss-content"
+                name="content"
+                rows="6"
+                maxlength="1000"
+                placeholder="分享你的经历，或提个问题..."
+            >{$discuss_publish_form.content}</textarea>
+
+            <div class="home-composer-media-list{if condition='empty($discuss_publish_media_items)'} is-empty{/if}" data-topic-media-list>
+                {volist name="discuss_publish_media_items" id="media"}
+                <div class="home-composer-media-item" data-media-url="{$media}">
+                    <img src="{$media}" alt="话题图片">
+                    <button type="button" class="home-composer-media-remove" data-remove-media aria-label="删除图片">删除</button>
+                </div>
+                {/volist}
+            </div>
+
+            <div class="discuss-composer-actions">
+                <div class="discuss-composer-tools">
+                    <label class="home-composer-action" for="topic-composer-upload" data-topic-upload-trigger>
+                        <span class="home-composer-action-icon">图</span>
+                        <span>上传图片</span>
+                    </label>
+                    <span class="helper-text">单张图片不超过 10MB，仅支持图片文件。</span>
+                </div>
+                <button type="submit" class="primary-btn discuss-composer-submit">发布话题</button>
+            </div>
+            <input id="topic-composer-upload" class="home-composer-file-input" type="file" accept="image/*" multiple data-topic-upload-input>
+        </form>
+    </section>
+</div>
+{/if}
+
+{include file="common/footer" /}
+
+</body>
+</html>

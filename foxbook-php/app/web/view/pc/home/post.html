@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container detail-shell">
+    <article class="detail-main">
+        <div class="detail-header">
+            {if condition="$post.title neq ''"}
+            <h1>
+                {if condition="$post.is_top eq 1"}<span class="inline-state-tag top">置顶</span>{/if}
+                {$post.title}
+            </h1>
+            {/if}
+            <div class="detail-author">
+                {if condition="$post.author.avatar neq ''"}
+                <img src="{$post.author.avatar}" alt="{$post.author.nickname}">
+                {/if}
+                <div>
+                    <a href="/author/{$post.author.id}"><strong>{$post.author.nickname}</strong></a>
+                    {if condition="!empty($post.author.auth_tags)"}
+                    <div class="inline-auth-tags">
+                        {volist name="post.author.auth_tags" id="tag"}
+                        <span class="inline-auth-tag" style="--tag-color: {$tag.color};">{$tag.name}</span>
+                        {/volist}
+                    </div>
+                    {/if}
+                    <span>{$post.created_at}</span>
+                </div>
+            </div>
+            <div class="detail-metrics">
+                <span>{$post.view_count} 浏览</span>
+                <span>{$post.like_count} 点赞</span>
+                <span>{$post.favorite_count} 收藏</span>
+                <span>{$post.comment_count} 评论</span>
+            </div>
+            {if condition="$can_manage_post"}
+            <div class="detail-manage-row">
+                <form method="post" action="/account/post/{$post.id}/delete" onsubmit="return confirm('确定删除这篇帖子吗？');">
+                    <button class="secondary-btn danger" type="submit">删除帖子</button>
+                </form>
+            </div>
+            {/if}
+        </div>
+
+        {if condition="!empty($post.media)"}
+        <div class="gallery-grid">
+            {volist name="post.media" id="media"}
+            <div class="gallery-item">
+                <img src="{$media}" alt="帖子图片">
+            </div>
+            {/volist}
+        </div>
+        {/if}
+
+        <div class="detail-content">{$post.content_html|raw}</div>
+
+        {if condition="!empty($post.poll)"}
+        <section class="detail-poll" id="poll">
+            <div class="detail-poll-head">
+                <span class="detail-poll-badge">投票</span>
+                <span>{$post.poll.status_text}</span>
+            </div>
+            <h2>{$post.poll.question}</h2>
+            <form method="post" action="/post/{$post.id}/vote">
+                <div class="detail-poll-options">
+                    {volist name="post.poll.options" id="option"}
+                    <label class="detail-poll-option{if condition='$option.is_selected'} selected{/if}">
+                        {if condition="!empty($option.image)"}
+                        <img src="{$option.image}" alt="{$option.content}">
+                        {/if}
+                        {if condition="$post.poll.can_vote"}
+                        <input
+                            type="{if condition='$post.poll.max_choices eq 1'}radio{else /}checkbox{/if}"
+                            name="option_ids[]"
+                            value="{$option.id}"
+                            {if condition="$option.is_selected"}checked{/if}
+                        >
+                        {/if}
+                        <span class="detail-poll-option-body">
+                            <span class="detail-poll-option-line">
+                                <strong>{$option.content}</strong>
+                                {if condition="$post.poll.show_results"}<em>{$option.percentage}%</em>{/if}
+                            </span>
+                            {if condition="$post.poll.show_results"}
+                            <span class="detail-poll-progress"><i style="width: {$option.percentage}%;"></i></span>
+                            <small>{$option.vote_count} 票</small>
+                            {/if}
+                        </span>
+                    </label>
+                    {/volist}
+                </div>
+                <div class="detail-poll-footer">
+                    <span>{$post.poll.participant_count} 人参与 · {$post.poll.selection_hint}</span>
+                    {if condition="$post.poll.can_vote"}
+                    <button type="submit" class="primary-btn">提交投票</button>
+                    {/if}
+                </div>
+            </form>
+        </section>
+        {/if}
+
+        <div class="detail-actions">
+            <form method="post" action="/post/{$post.id}/like">
+                <button class="detail-icon-btn {if condition='$is_liked'}active{/if}" type="submit" aria-label="{if condition='$is_liked'}取消点赞{else /}点赞{/if}">
+                    <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 20.4l-1.2-1.1C5.7 14.7 2.5 11.8 2.5 8.3 2.5 5.8 4.4 4 6.8 4c1.4 0 2.8.7 3.7 1.9C11.4 4.7 12.8 4 14.2 4 16.6 4 18.5 5.8 18.5 8.3c0 3.5-3.2 6.4-8.3 11l-1.2 1.1z"></path>
+                    </svg>
+                    <span>{$post.like_count}</span>
+                </button>
+            </form>
+            <form method="post" action="/post/{$post.id}/favorite">
+                <button class="detail-icon-btn {if condition='$is_favorited'}active{/if}" type="submit" aria-label="{if condition='$is_favorited'}取消收藏{else /}收藏{/if}">
+                    <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6.5 4.5h11a1 1 0 0 1 1 1v15l-6.5-4.2-6.5 4.2v-15a1 1 0 0 1 1-1z"></path>
+                    </svg>
+                    <span>{$post.favorite_count}</span>
+                </button>
+            </form>
+        </div>
+    </article>
+
+    <aside class="detail-side">
+        <section class="panel">
+            <div class="panel-title">
+                <h2>作者信息</h2>
+                <span>作者</span>
+            </div>
+            <a class="author-card large" href="/author/{$post.author.id}">
+                {if condition="$post.author.avatar neq ''"}
+                <img src="{$post.author.avatar}" alt="{$post.author.nickname}">
+                {/if}
+                <div>
+                    <strong>{$post.author.nickname}</strong>
+                    {if condition="!empty($post.author.auth_tags)"}
+                    <div class="inline-auth-tags">
+                        {volist name="post.author.auth_tags" id="tag"}
+                        <span class="inline-auth-tag" style="--tag-color: {$tag.color};">{$tag.name}</span>
+                        {/volist}
+                    </div>
+                    {/if}
+                    <p>{$post.author.introduction}</p>
+                </div>
+            </a>
+        </section>
+
+        <section class="panel">
+            <div class="panel-title">
+                <h2>相关推荐</h2>
+                <span>相关内容</span>
+            </div>
+            <div class="mini-post-list">
+                {volist name="related_posts" id="related"}
+                <a class="mini-post" href="{$related.url}">
+                    {if condition="$related.title neq ''"}<strong>{$related.title}</strong>{/if}
+                    <p>{$related.summary}</p>
+                    <span>{$related.created_at}</span>
+                </a>
+                {/volist}
+            </div>
+        </section>
+    </aside>
+</main>
+
+<section class="container comment-section" id="comments">
+    <div class="section-head">
+        <h2>评论区</h2>
+    </div>
+
+    <section class="panel form-panel">
+        <form method="post" action="/post/{$post.id}/comment" class="stack-form">
+            <input type="hidden" name="to_user_id" value="{$post.author.id}">
+            <textarea name="content" rows="4" placeholder="写下你的看法..."></textarea>
+            <button type="submit" class="primary-btn comment-submit-btn">发布评论</button>
+        </form>
+    </section>
+
+    <div class="comment-list">
+        {volist name="comments" id="comment"}
+        <article class="comment-card comment-thread-card" id="comment-{$comment.id}">
+            <div class="comment-avatar-col">
+                {if condition="$comment.user.avatar neq ''"}
+                <img class="comment-avatar" src="{$comment.user.avatar}" alt="{$comment.user.nickname}">
+                {/if}
+            </div>
+            <div class="comment-content-col">
+                <div class="comment-head">
+                    <div class="comment-head-main">
+                        <div class="comment-author-row">
+                            <strong>{$comment.user.nickname}</strong>
+                            {if condition="$comment.user.id eq $post.author.id"}<span class="comment-author-tag">作者</span>{/if}
+                        </div>
+                        <span>{$comment.created_at}</span>
+                    </div>
+                </div>
+                <div class="comment-body">{$comment.content|raw}</div>
+                <div class="comment-toolbar">
+                    <span class="comment-metric" aria-label="评论 {$comment.reply_count}">
+                        <svg class="comment-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v5a2.5 2.5 0 0 1-2.5 2.5H10l-4 3v-3.25A2.75 2.75 0 0 1 5 12.5v-5Z"></path>
+                            <path d="M8 9.5h8M8 12.5h5"></path>
+                        </svg>
+                        <span class="comment-action-count">{$comment.reply_count}</span>
+                    </span>
+                    {if condition="$can_reply"}
+                    <button
+                        class="comment-action-btn comment-reply-btn js-thread-reply-btn"
+                        type="button"
+                        data-target="thread-panel-{$comment.id}"
+                        data-anchor="reply-anchor-{$comment.id}"
+                    >
+                        回复
+                    </button>
+                    {/if}
+                    <form method="post" action="/post/{$post.id}/comment/{$comment.id}/like" class="js-comment-like-form" data-comment-id="{$comment.id}">
+                        <button class="comment-action-btn comment-metric-btn {if condition='$comment.is_liked'}active{/if}" type="submit" data-no-reply-toggle="1" aria-label="点赞 {$comment.like_count}">
+                            <svg class="comment-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9 11V19"></path>
+                                <path d="M14 9V6.5A1.5 1.5 0 0 0 12.5 5c-.4 0-.78.16-1.06.44L9 8v11h7.88a1.5 1.5 0 0 0 1.46-1.15l1.12-4.5A1.5 1.5 0 0 0 18 11h-4Z"></path>
+                                <path d="M5 11h4v8H5z"></path>
+                            </svg>
+                            <span class="comment-action-count">{$comment.like_count}</span>
+                        </button>
+                    </form>
+                </div>
+
+                {if condition="!empty($comment.replies)"}
+                <div class="reply-list threaded-reply-list">
+                    {volist name="comment.replies" id="reply"}
+                    <div class="reply-item threaded-reply-item js-comment-reply-trigger" id="comment-{$reply.id}" data-anchor-id="reply-anchor-{$reply.id}" aria-expanded="false">
+                        <div class="comment-avatar-col comment-avatar-col-reply">
+                            {if condition="$reply.user.avatar neq ''"}
+                            <img class="comment-avatar comment-avatar-reply" src="{$reply.user.avatar}" alt="{$reply.user.nickname}">
+                            {/if}
+                        </div>
+                        <div class="comment-content-col comment-content-col-reply">
+                            <div class="comment-head">
+                                <div class="comment-head-main">
+                                    <div class="comment-author-row">
+                                        <strong>{$reply.user.nickname}</strong>
+                                        {if condition="$reply.user.id eq $post.author.id"}<span class="comment-author-tag">作者</span>{/if}
+                                        {if condition="$reply.to_user"}<span class="reply-target">回复 {$reply.to_user.nickname}</span>{/if}
+                                    </div>
+                                    <span>{$reply.created_at}</span>
+                                </div>
+                            </div>
+                            <div class="comment-body">{$reply.content|raw}</div>
+                            <div class="comment-toolbar is-reply">
+                                <form method="post" action="/post/{$post.id}/comment/{$reply.id}/like" class="js-comment-like-form" data-comment-id="{$reply.id}">
+                                    <button class="comment-action-btn comment-metric-btn {if condition='$reply.is_liked'}active{/if}" type="submit" data-no-reply-toggle="1" aria-label="点赞 {$reply.like_count}">
+                                        <svg class="comment-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M9 11V19"></path>
+                                            <path d="M14 9V6.5A1.5 1.5 0 0 0 12.5 5c-.4 0-.78.16-1.06.44L9 8v11h7.88a1.5 1.5 0 0 0 1.46-1.15l1.12-4.5A1.5 1.5 0 0 0 18 11h-4Z"></path>
+                                            <path d="M5 11h4v8H5z"></path>
+                                        </svg>
+                                        <span class="comment-action-count">{$reply.like_count}</span>
+                                    </button>
+                                </form>
+                            </div>
+                            {if condition="$can_reply"}
+                            <div
+                                class="shared-reply-anchor"
+                                id="reply-anchor-{$reply.id}"
+                                data-parent-id="{$reply.id}"
+                                data-to-user-id="{$reply.user.id}"
+                                data-placeholder="回复 {$reply.user.nickname}..."
+                            ></div>
+                            {/if}
+                        </div>
+                    </div>
+                    {/volist}
+                </div>
+                {/if}
+
+                {if condition="$comment.remaining_reply_count gt 0 || $can_reply"}
+                <div
+                    class="thread-panel"
+                    id="thread-panel-{$comment.id}"
+                    data-root-id="{$comment.id}"
+                    data-exclude-id="{$comment.preview_reply_id}"
+                    data-page="0"
+                    data-has-more="{if condition='$comment.remaining_reply_count gt 0'}1{else /}0{/if}"
+                    data-post-id="{$post.id}"
+                    {if condition="$comment.remaining_reply_count eq 0"}hidden{/if}
+                >
+                    <div class="reply-list threaded-reply-list js-thread-replies"></div>
+                    {if condition="$comment.remaining_reply_count gt 0"}
+                    <button
+                        type="button"
+                        class="comment-action-btn thread-load-more js-thread-load-more"
+                        data-target="thread-panel-{$comment.id}"
+                        data-initial-label="展开{$comment.remaining_reply_count}条回复"
+                    >
+                        展开{$comment.remaining_reply_count}条回复
+                    </button>
+                    {/if}
+                    {if condition="$can_reply"}
+                    <div
+                        class="shared-reply-anchor"
+                        id="reply-anchor-{$comment.id}"
+                        data-parent-id="{$comment.id}"
+                        data-to-user-id="{$comment.user.id}"
+                        data-placeholder="回复 {$comment.user.nickname}..."
+                    ></div>
+                    {/if}
+                </div>
+                {/if}
+            </div>
+        </article>
+        {/volist}
+
+        {if condition="empty($comments)"}
+        <div class="empty-state compact">
+            <h3>还没有评论内容</h3>
+            <p>成为第一个发表评论的人吧。</p>
+        </div>
+        {/if}
+    </div>
+</section>
+
+{if condition="$can_reply"}
+<div class="reply-box inline-reply-panel shared-reply-box" id="shared-reply-box" hidden>
+    <form method="post" action="/post/{$post.id}/comment" class="stack-form inline-form">
+        <input type="hidden" name="parent_id" value="0">
+        <input type="hidden" name="to_user_id" value="">
+        <textarea name="content" rows="3" placeholder="回复..."></textarea>
+        <div class="reply-form-actions">
+            <button type="submit" class="primary-btn">发送回复</button>
+        </div>
+    </form>
+</div>
+<div id="shared-reply-stash" hidden></div>
+{/if}
+
+{include file="common/footer" /}
+<script>
+var postAuthorId = '{$post.author.id}';
+var canReply = {if condition="$can_reply"}true{else /}false{/if};
+var sharedReplyBox = document.getElementById('shared-reply-box');
+var sharedReplyStash = document.getElementById('shared-reply-stash');
+
+document.addEventListener('submit', async function (event) {
+    var likeForm = event.target.closest('.js-comment-like-form');
+    if (!likeForm) {
+        return;
+    }
+
+    if (likeForm.getAttribute('data-skip-ajax') === '1') {
+        likeForm.removeAttribute('data-skip-ajax');
+        return;
+    }
+
+    event.preventDefault();
+
+    if (likeForm.getAttribute('data-loading') === '1') {
+        return;
+    }
+
+    var button = likeForm.querySelector('.comment-metric-btn');
+    var count = button ? button.querySelector('.comment-action-count') : null;
+    var commentId = likeForm.getAttribute('data-comment-id') || '';
+    if (!button || !count || !commentId) {
+        likeForm.setAttribute('data-skip-ajax', '1');
+        likeForm.submit();
+        return;
+    }
+
+    likeForm.setAttribute('data-loading', '1');
+    button.disabled = true;
+
+    try {
+        var response = await fetch(likeForm.action, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new URLSearchParams({ comment_id: commentId }).toString()
+        });
+        var payload = await response.json();
+
+        if (!response.ok || Number(payload.code || 0) !== 200 || !payload.result) {
+            if (payload && payload.result && payload.result.login_url) {
+                window.location.href = payload.result.login_url;
+                return;
+            }
+
+            throw new Error((payload && payload.message) || '操作失败');
+        }
+
+        var isLiked = Boolean(payload.result.is_liked);
+        var likeCount = Number(payload.result.like_count || 0);
+        button.classList.toggle('active', isLiked);
+        count.textContent = String(likeCount);
+        button.setAttribute('aria-label', '点赞 ' + likeCount);
+    } catch (error) {
+        likeForm.setAttribute('data-skip-ajax', '1');
+        likeForm.submit();
+        return;
+    } finally {
+        likeForm.setAttribute('data-loading', '0');
+        button.disabled = false;
+    }
+});
+
+document.addEventListener('click', async function (event) {
+    if (sharedReplyBox && !sharedReplyBox.hidden) {
+        var clickedInsideReplyBox = event.target.closest('#shared-reply-box');
+        var clickedReplyTrigger = event.target.closest('.js-comment-reply-trigger');
+        var clickedThreadToggle = event.target.closest('.js-thread-toggle');
+        var clickedThreadReplyBtn = event.target.closest('.js-thread-reply-btn');
+        if (!clickedInsideReplyBox && !clickedReplyTrigger && !clickedThreadToggle && !clickedThreadReplyBtn) {
+            hideSharedReply();
+        }
+    }
+
+    var replyTrigger = event.target.closest('.js-comment-reply-trigger');
+    if (replyTrigger) {
+        if (event.target.closest('[data-no-reply-toggle]') || event.target.closest('form') || event.target.closest('textarea') || event.target.closest('.shared-reply-box')) {
+            return;
+        }
+
+        if (canReply) {
+            var replyAnchorId = replyTrigger.getAttribute('data-anchor-id');
+            var replyAnchor = replyAnchorId ? document.getElementById(replyAnchorId) : null;
+            if (replyAnchor) {
+                toggleSharedReply(replyAnchor);
+            }
+        }
+        return;
+    }
+
+    var threadReplyTrigger = event.target.closest('.js-thread-reply-btn');
+    if (threadReplyTrigger) {
+        var replyPanelId = threadReplyTrigger.getAttribute('data-target');
+        var replyPanel = replyPanelId ? document.getElementById(replyPanelId) : null;
+        if (!replyPanel) {
+            return;
+        }
+
+        replyPanel.hidden = false;
+        var replyAnchorId = threadReplyTrigger.getAttribute('data-anchor');
+        var rootReplyAnchor = replyAnchorId ? document.getElementById(replyAnchorId) : null;
+        if (rootReplyAnchor) {
+            toggleSharedReply(rootReplyAnchor);
+        }
+        return;
+    }
+
+    var threadToggle = event.target.closest('.js-thread-toggle');
+    if (threadToggle) {
+        var panelId = threadToggle.getAttribute('data-target');
+        var panel = panelId ? document.getElementById(panelId) : null;
+        if (!panel) {
+            return;
+        }
+
+        var shouldOpen = panel.hasAttribute('hidden');
+        panel.toggleAttribute('hidden');
+        threadToggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+
+        if (!shouldOpen) {
+            if (sharedReplyBox && panel.contains(sharedReplyBox)) {
+                hideSharedReply();
+            }
+            return;
+        }
+
+        if (canReply) {
+            var panelAnchor = panel.querySelector('.shared-reply-anchor');
+            if (panelAnchor && (panel.getAttribute('data-has-more') || '0') !== '1') {
+                showSharedReply(panelAnchor);
+            }
+        }
+        return;
+    }
+
+    var loadMoreTrigger = event.target.closest('.js-thread-load-more');
+    if (loadMoreTrigger) {
+        var threadPanel = document.getElementById(loadMoreTrigger.getAttribute('data-target'));
+        if (!threadPanel) {
+            return;
+        }
+
+        await loadThreadReplies(threadPanel, loadMoreTrigger);
+        return;
+    }
+});
+
+function toggleSharedReply(anchor) {
+    if (!sharedReplyBox || !anchor) {
+        return;
+    }
+
+    if (anchor.contains(sharedReplyBox) && !sharedReplyBox.hasAttribute('hidden')) {
+        hideSharedReply();
+        return;
+    }
+
+    showSharedReply(anchor);
+}
+
+function showSharedReply(anchor) {
+    if (!sharedReplyBox || !anchor) {
+        return;
+    }
+
+    var form = sharedReplyBox.querySelector('form');
+    var parentInput = form.querySelector('input[name="parent_id"]');
+    var toUserInput = form.querySelector('input[name="to_user_id"]');
+    var textarea = form.querySelector('textarea');
+
+    parentInput.value = anchor.getAttribute('data-parent-id') || '0';
+    toUserInput.value = anchor.getAttribute('data-to-user-id') || '';
+    textarea.placeholder = anchor.getAttribute('data-placeholder') || '回复...';
+
+    anchor.appendChild(sharedReplyBox);
+    sharedReplyBox.hidden = false;
+    textarea.focus();
+}
+
+function hideSharedReply() {
+    if (!sharedReplyBox || !sharedReplyStash) {
+        return;
+    }
+
+    var form = sharedReplyBox.querySelector('form');
+    if (form) {
+        form.reset();
+    }
+
+    sharedReplyBox.hidden = true;
+    sharedReplyStash.appendChild(sharedReplyBox);
+}
+
+async function ensureThreadReplies(panel) {
+    if ((panel.getAttribute('data-has-more') || '0') !== '1') {
+        return;
+    }
+
+    if (panel.querySelector('.js-thread-replies').children.length > 0) {
+        return;
+    }
+
+    var loadMoreButton = panel.querySelector('.js-thread-load-more');
+    if (!loadMoreButton) {
+        return;
+    }
+
+    await loadThreadReplies(panel, loadMoreButton);
+}
+
+async function loadThreadReplies(panel, button) {
+    if (panel.getAttribute('data-loading') === '1') {
+        return;
+    }
+
+    panel.setAttribute('data-loading', '1');
+    var initialLabel = button.getAttribute('data-initial-label') || '展开更多回复';
+    button.textContent = '加载中...';
+
+    try {
+        var nextPage = Number(panel.getAttribute('data-page') || '0') + 1;
+        var rootId = panel.getAttribute('data-root-id');
+        var excludeId = panel.getAttribute('data-exclude-id');
+        var params = new URLSearchParams({
+            parent_id: rootId,
+            page: String(nextPage)
+        });
+
+        if (excludeId) {
+            params.set('exclude_comment_id', excludeId);
+        }
+
+        var response = await fetch('/api/comments/getChildComments?' + params.toString(), {
+            credentials: 'same-origin'
+        });
+        var payload = await response.json();
+        if (!response.ok || Number(payload.code || 0) !== 200) {
+            throw new Error(payload.message || '加载失败');
+        }
+
+        var list = (((payload || {}).result || {}).list) || [];
+        var container = panel.querySelector('.js-thread-replies');
+        list.forEach(function (reply) {
+            container.insertAdjacentHTML('beforeend', buildReplyHtml(reply, panel.getAttribute('data-post-id')));
+        });
+
+        panel.setAttribute('data-page', String(nextPage));
+        var hasMore = Boolean(payload.result && payload.result.hasMore);
+        panel.setAttribute('data-has-more', hasMore ? '1' : '0');
+        button.textContent = hasMore ? '加载更多回复' : '没有更多回复';
+        if (!hasMore) {
+            button.disabled = true;
+        }
+    } catch (error) {
+        button.textContent = initialLabel;
+    } finally {
+        panel.setAttribute('data-loading', '0');
+    }
+}
+
+function buildReplyHtml(reply, postId) {
+    var user = reply.user || {};
+    var toUser = reply.to_user || null;
+    var replyTarget = toUser && toUser.nickname ? '<span class="reply-target">回复 ' + escapeHtml(toUser.nickname) + '</span>' : '';
+    var authorTag = user && user.id === postAuthorId ? '<span class="comment-author-tag">作者</span>' : '';
+    var likeClass = reply.is_liked ? ' active' : '';
+    var avatar = escapeHtml(user.avatar || '');
+    var nickname = escapeHtml(user.nickname || '匿名用户');
+    var avatarHtml = avatar ? '<img class="comment-avatar comment-avatar-reply" src="' + avatar + '" alt="' + nickname + '">' : '';
+    var createdAt = escapeHtml(formatRelativeTime(reply.created_at || ''));
+    var content = escapeHtml(reply.content || '').replace(/\n/g, '<br>');
+    var replyAnchor = canReply
+        ? '<div class="shared-reply-anchor" id="reply-anchor-' + escapeHtml(reply.id || '') + '" data-parent-id="' + escapeHtml(reply.id || '') + '" data-to-user-id="' + escapeHtml(user.id || '') + '" data-placeholder="回复 ' + nickname + '..."></div>'
+        : '';
+
+    return '' +
+        '<div class="reply-item threaded-reply-item js-comment-reply-trigger" id="comment-' + escapeHtml(reply.id || '') + '" data-anchor-id="reply-anchor-' + escapeHtml(reply.id || '') + '" aria-expanded="false">' +
+            '<div class="comment-avatar-col comment-avatar-col-reply">' +
+                avatarHtml +
+            '</div>' +
+            '<div class="comment-content-col comment-content-col-reply">' +
+                '<div class="comment-head">' +
+                    '<div class="comment-head-main">' +
+                        '<div class="comment-author-row">' +
+                            '<strong>' + nickname + '</strong>' +
+                            authorTag +
+                            replyTarget +
+                        '</div>' +
+                        '<span>' + createdAt + '</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="comment-body">' + content + '</div>' +
+                '<div class="comment-toolbar is-reply">' +
+                    '<form method="post" action="/post/' + escapeHtml(postId || '') + '/comment/' + escapeHtml(reply.id || '') + '/like" class="js-comment-like-form" data-comment-id="' + escapeHtml(reply.id || '') + '">' +
+                        '<button class="comment-action-btn comment-metric-btn' + likeClass + '" type="submit" data-no-reply-toggle="1" aria-label="点赞 ' + Number(reply.like_count || 0) + '">' +
+                            '<svg class="comment-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V19"></path><path d="M14 9V6.5A1.5 1.5 0 0 0 12.5 5c-.4 0-.78.16-1.06.44L9 8v11h7.88a1.5 1.5 0 0 0 1.46-1.15l1.12-4.5A1.5 1.5 0 0 0 18 11h-4Z"></path><path d="M5 11h4v8H5z"></path></svg>' +
+                            '<span class="comment-action-count">' + Number(reply.like_count || 0) + '</span>' +
+                        '</button>' +
+                    '</form>' +
+                '</div>' +
+                replyAnchor +
+            '</div>' +
+        '</div>';
+}
+
+function formatRelativeTime(value) {
+    if (value === null || value === undefined || value === '') {
+        return '';
+    }
+
+    if (typeof value === 'number' && Number.isFinite(value)) {
+        return formatRelativeTimestamp(value);
+    }
+
+    var raw = String(value).trim();
+    if (!raw) {
+        return '';
+    }
+
+    if (/前$/.test(raw) || raw === '刚刚') {
+        return raw;
+    }
+
+    if (/^\d{10,13}$/.test(raw)) {
+        return formatRelativeTimestamp(Number(raw));
+    }
+
+    var normalized = raw.replace(/-/g, '/');
+    var targetTime = new Date(normalized);
+    if (Number.isNaN(targetTime.getTime())) {
+        return raw;
+    }
+
+    return formatRelativeTimestamp(targetTime.getTime());
+}
+
+function formatRelativeTimestamp(timestamp) {
+    var timeValue = Number(timestamp);
+    if (!Number.isFinite(timeValue)) {
+        return '';
+    }
+
+    if (timeValue > 0 && timeValue < 1000000000000) {
+        timeValue = timeValue * 1000;
+    }
+
+    var diffMs = Date.now() - timeValue;
+    if (diffMs <= 0) {
+        return '刚刚';
+    }
+
+    var minuteMs = 60 * 1000;
+    var hourMs = 60 * minuteMs;
+    var dayMs = 24 * hourMs;
+    var monthMs = 30 * dayMs;
+    var yearMs = 12 * monthMs;
+
+    if (diffMs < hourMs) {
+        var minutes = Math.max(1, Math.floor(diffMs / minuteMs));
+        return minutes + '分钟前';
+    }
+
+    if (diffMs < dayMs) {
+        return Math.floor(diffMs / hourMs) + '小时前';
+    }
+
+    if (diffMs < monthMs) {
+        return Math.floor(diffMs / dayMs) + '天前';
+    }
+
+    if (diffMs < yearMs) {
+        return Math.floor(diffMs / monthMs) + '个月前';
+    }
+
+    return Math.floor(diffMs / yearMs) + '年前';
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+</script>
+</body>
+</html>

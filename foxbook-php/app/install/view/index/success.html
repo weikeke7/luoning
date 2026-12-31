@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安装成功 - FoxBook 安装向导</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            --success-color: #10b981;
+        }
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+        }
+        .install-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+        .install-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 40px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .success-icon {
+            font-size: 64px;
+            color: var(--success-color);
+            margin-bottom: 20px;
+            animation: scaleIn 0.5s ease;
+        }
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .success-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .success-desc {
+            color: var(--text-sub);
+            margin-bottom: 30px;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        .btn-outline-secondary {
+            border: 1px solid #d1d5db;
+            color: var(--text-main);
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #f3f4f6;
+            color: var(--text-main);
+        }
+        .alert-warning {
+            background-color: #fffbeb;
+            border-color: #fcd34d;
+            color: #b45309;
+            font-size: 13px;
+            text-align: left;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="install-container">
+        <div class="install-card">
+            <div class="success-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="success-title">安装成功！</h3>
+            <p class="success-desc">
+                恭喜您，FoxBook 已成功部署。<br>
+                现在您可以开始使用了。
+            </p>
+            
+            <div class="row g-2">
+                <div class="col-6">
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-house me-1"></i> 访问首页
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="/admin" class="btn btn-primary">
+                        <i class="fa-solid fa-gauge-high me-1"></i> 进入后台
+                    </a>
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> 
+                <strong>安全提示：</strong> 为了您的系统安全，建议您立即删除 <code>app/install</code> 目录。
+            </div>
+        </div>
+    </div>
+</body>
+</html>

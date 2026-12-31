@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+<main class="container agreement-shell">
+    <section class="agreement-card">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">平台协议</span>
+                <h1>{$agreement.title}</h1>
+            </div>
+            <p>最近更新：{$agreement.updated_at}</p>
+        </div>
+        <div class="agreement-content">{$agreement.content|raw}</div>
+    </section>
+</main>
+{include file="common/footer" /}
+</body>
+</html>

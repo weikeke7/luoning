@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<div class="homepage-stage homepage-frame{if condition='empty($featured_links)'} homepage-stage-no-hero{/if}">
+    {if condition="!empty($featured_links)"}
+    <section class="hero-section home-hero">
+        <div class="hero-carousel" data-carousel>
+            <div class="hero-carousel-track">
+                {volist name="featured_links" id="link"}
+                <a
+                    class="hero-slide {if condition='$i eq 1'}active{/if}"
+                    href="{$link.url}"
+                    {if condition="$link.is_external"}target="_blank" rel="noreferrer"{/if}
+                    style="--hero-slide-bg:{if condition='!empty($link.cover_img)'}url({$link.cover_img}){else /}linear-gradient(135deg, #10233f, #1d4ed8 55%, #f97316){/if};"
+                >
+                    <strong class="hero-slide-title">{$link.title}</strong>
+                </a>
+                {/volist}
+            </div>
+            <div class="hero-dots">
+                {volist name="featured_links" id="link"}
+                <button class="hero-dot {if condition='$i eq 1'}active{/if}" type="button" data-slide="{$i-1}" aria-label="切换到第 {$i} 张"></button>
+                {/volist}
+            </div>
+        </div>
+    </section>
+    {/if}
+
+    <div class="homepage-columns">
+        <aside class="homepage-sidebar-left">
+            <section class="panel side-panel category-nav-panel">
+                <div class="panel-title">
+                    <h2>分类导航</h2>
+                    <span>{$stats.category_count} 个分类</span>
+                </div>
+                <div class="category-stack">
+                    <a class="category-stack-item{if condition='empty($current_category_id)'} active{/if}" href="{$all_categories_url}">
+                        <strong>推荐</strong>
+                        <em>{$stats.post_count}</em>
+                    </a>
+                    {volist name="category_nav_items" id="category"}
+                    <a class="category-stack-item{if condition='$current_category_id eq $category.id'} active{/if}" href="{$category.url}">
+                        <strong>{$category.name}</strong>
+                        <em>{$category.count}</em>
+                    </a>
+                    {/volist}
+                </div>
+            </section>
+        </aside>
+
+        <section class="homepage-main">
+            <section class="home-composer-card" id="post-composer">
+                {if condition="!empty($current_user)"}
+                <form method="post" action="/account/post/create" class="home-composer-form" data-post-composer>
+                    <input type="hidden" name="redirect_to" value="/#post-composer">
+                    <input type="hidden" name="category_id" value="{$home_post_form.category_id}" data-category-input>
+                    <input type="hidden" name="discuss_id" value="{$home_post_form.discuss_id}" data-topic-input>
+                    <input type="hidden" name="media" value="{$home_post_form.media}" data-media-input>
+                    <input type="hidden" name="poll_enabled" value="{$home_post_form.poll_enabled}" data-poll-enabled-input>
+                    <textarea name="poll_options" data-poll-options-input hidden>{$home_post_form.poll_options}</textarea>
+                    <input type="hidden" name="poll_min_choices" value="1">
+                    <input type="hidden" name="poll_end_at" value="{$home_post_form.poll_end_at}" data-poll-end-input>
+                    <div class="home-composer-head">
+                        {if condition="$current_user.avatar neq ''"}
+                        <img src="{$current_user.avatar}" alt="{$current_user.nickname}">
+                        {/if}
+                        <div>
+                            <strong>{$current_user.nickname}</strong>
+                            <span>分享你的技术见解、经验和灵感</span>
+                        </div>
+                    </div>
+                    <div class="home-composer-editor">
+                        <input class="home-composer-title" type="text" name="title" maxlength="20" value="{$home_post_form.title}" placeholder="输入标题会更受欢迎（选填）">
+                        <textarea class="home-composer-content" name="content" rows="4" maxlength="1000" placeholder="分享你此刻的想法">{$home_post_form.content}</textarea>
+                    </div>
+                    <div class="home-composer-media-list{if condition='empty($home_post_media_items)'} is-empty{/if}" data-media-list>
+                        {volist name="home_post_media_items" id="media"}
+                        <div class="home-composer-media-item" data-media-url="{$media}">
+                            <img src="{$media}" alt="上传图片">
+                            <button type="button" class="home-composer-media-remove" data-remove-media aria-label="删除图片">删除</button>
+                        </div>
+                        {/volist}
+                    </div>
+                    <div class="home-composer-footer">
+                        <div class="home-composer-tools">
+                            <label class="home-composer-action" for="home-composer-upload" data-upload-trigger>
+                                <span class="home-composer-action-icon">图</span>
+                                <span>上传图片</span>
+                            </label>
+                            <button type="button" class="home-composer-action" data-category-toggle>
+                                <span class="home-composer-action-icon">#</span>
+                                <span data-category-label>选择分类</span>
+                            </button>
+                            <button type="button" class="home-composer-action home-composer-topic-trigger" data-topic-toggle>
+                                <span class="home-composer-action-icon">@</span>
+                                <span data-topic-label>选择话题</span>
+                            </button>
+                            <button type="button" class="home-composer-action" data-poll-toggle>
+                                <span class="home-composer-action-icon">投</span>
+                                <span data-poll-label>插入投票</span>
+                            </button>
+                            <span class="home-composer-count"><span data-content-count>0</span>/1000</span>
+                        </div>
+                        <button type="submit" class="home-composer-submit">发布动态</button>
+                    </div>
+                    <div class="home-composer-category-panel" data-category-panel hidden>
+                        <div class="home-composer-category-search">
+                            <input type="search" placeholder="搜索分类" data-category-search>
+                        </div>
+                        <div class="home-composer-category-list">
+                            <button type="button" class="home-composer-category-option{if condition='$home_post_form.category_id eq ""'} active{/if}" data-category-option data-category-id="" data-category-name="">
+                                <span>不选择分类</span>
+                            </button>
+                            {volist name="categories" id="category"}
+                            <button type="button" class="home-composer-category-option{if condition='$home_post_form.category_id eq $category.id'} active{/if}" data-category-option data-category-id="{$category.id}" data-category-name="{$category.name}">
+                                <span># {$category.name}</span>
+                                <em>{$category.count}</em>
+                            </button>
+                            {/volist}
+                        </div>
+                    </div>
+                    <div class="home-composer-topic-panel" data-topic-panel hidden>
+                        <div class="home-composer-category-search">
+                            <input type="search" placeholder="搜索话题" data-topic-search>
+                        </div>
+                        <div class="home-composer-topic-list">
+                            <button type="button" class="home-composer-topic-option{if condition='$home_post_form.discuss_id eq ""'} active{/if}" data-topic-option data-topic-id="" data-topic-title="">
+                                <strong>不选择话题</strong>
+                                <p>直接发布到首页帖子流</p>
+                            </button>
+                            {volist name="topic_options" id="topic"}
+                            <button type="button" class="home-composer-topic-option{if condition='$home_post_form.discuss_id eq $topic.id'} active{/if}" data-topic-option data-topic-id="{$topic.id}" data-topic-title="{$topic.title}">
+                                <div class="home-composer-topic-meta">
+                                    {if condition="$topic.user.avatar neq ''"}
+                                    <img src="{$topic.user.avatar}" alt="{$topic.user.nickname}">
+                                    {/if}
+                                    <span>{$topic.user.nickname}</span>
+                                    <em>{$topic.view_count}</em>
+                                </div>
+                                <strong>{$topic.title}</strong>
+                                <p>{$topic.summary}</p>
+                            </button>
+                            {/volist}
+                        </div>
+                    </div>
+                    <div class="home-composer-poll-panel" data-poll-panel {if condition="$home_post_form.poll_enabled neq '1'"}hidden{/if}>
+                        <div class="home-composer-poll-head">
+                            <div>
+                                <strong>帖子投票</strong>
+                                <p>支持 2–10 个选项，每个选项可上传一张图片。</p>
+                            </div>
+                            <button type="button" class="home-composer-media-remove" data-poll-close>移除投票</button>
+                        </div>
+                        <input class="home-composer-poll-question" type="text" name="poll_question" maxlength="120" value="{$home_post_form.poll_question}" placeholder="请输入投票问题">
+                        <div class="home-composer-poll-options" data-poll-option-list></div>
+                        <button type="button" class="home-composer-poll-add" data-poll-add>+ 添加选项</button>
+                        <div class="home-composer-poll-settings">
+                            <label>
+                                <span>最多选择</span>
+                                <select name="poll_max_choices" data-poll-max>
+                                    {for start="1" end="11"}
+                                    <option value="{$i}" {if condition="$home_post_form.poll_max_choices eq $i"}selected{/if}>{$i} 项</option>
+                                    {/for}
+                                </select>
+                            </label>
+                            <label>
+                                <span>投票时长</span>
+                                <select data-poll-duration>
+                                    <option value="0">永久</option>
+                                    <option value="86400">1 天</option>
+                                    <option value="259200">3 天</option>
+                                    <option value="604800">7 天</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span>结果可见</span>
+                                <select name="poll_result_visibility">
+                                    <option value="1" {if condition="$home_post_form.poll_result_visibility eq 1"}selected{/if}>始终可见</option>
+                                    <option value="2" {if condition="$home_post_form.poll_result_visibility eq 2"}selected{/if}>投票后可见</option>
+                                    <option value="3" {if condition="$home_post_form.poll_result_visibility eq 3"}selected{/if}>结束后可见</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                    <input id="home-composer-upload" class="home-composer-file-input" type="file" accept="image/*" multiple data-upload-input>
+                </form>
+                {else /}
+                <div class="home-composer-guest">
+                    <div>
+                        <strong>登录后立即参与交流</strong>
+                        <p>发布帖子、上传图片、参与讨论，和更多开发者一起分享技术经验。</p>
+                    </div>
+                    <a href="/account/login" class="home-composer-login">立即登录</a>
+                </div>
+                {/if}
+            </section>
+
+            <section class="panel post-feed-panel homepage-feed-panel">
+                <div class="feed-toolbar homepage-toolbar">
+                    <div class="feed-tabs homepage-feed-tabs">
+                        <a href="{$recommended_url}" {if condition="$current_sort eq 'recommended'"}class="active"{/if}>推荐</a>
+                        <a href="{$latest_url}" {if condition="$current_sort eq 'latest'"}class="active"{/if}>最新</a>
+                    </div>
+                </div>
+
+                {if condition="$keyword neq ''"}
+                <div class="homepage-keyword-hint">当前搜索：“{$keyword}”</div>
+                {/if}
+
+                <div class="post-grid homepage-feed post-feed-list" id="post-feed">
+                    {volist name="posts" id="post"}
+                    {include file="common/post_card_rich" /}
+                    {/volist}
+
+                    {if condition="empty($posts)"}
+                    <div class="empty-state">
+                        <p>暂无相关动态</p>
+                    </div>
+                    {/if}
+                </div>
+
+                <div
+                    class="feed-load-state"
+                    id="feed-load-state"
+                    data-page="{$pagination.page}"
+                    data-last-page="{$pagination.last_page}"
+                    data-keyword="{$keyword}"
+                    data-sort="{$current_sort}"
+                    data-category-id="{$current_category_id}"
+                ></div>
+            </section>
+        </section>
+
+        <aside class="homepage-sidebar-right">
+            <section class="panel side-panel active-users-panel">
+                <div class="panel-title">
+                    <h2>活跃用户</h2>
+                    <span>活跃榜单</span>
+                </div>
+                <div class="active-user-list">
+                    {volist name="active_users" id="user"}
+                    <a class="active-user-row" href="{$user.profile_url}">
+                        {if condition="$user.avatar neq ''"}
+                        <img src="{$user.avatar}" alt="{$user.nickname}">
+                        {/if}
+                        <strong>{$user.nickname}</strong>
+                    </a>
+                    {/volist}
+                </div>
+            </section>
+
+            <section class="panel side-panel">
+                <div class="panel-title">
+                    <h2>热门帖子</h2>
+                    <span>正在讨论</span>
+                </div>
+                <div class="mini-post-list">
+                    {volist name="hot_posts" id="post"}
+                    <a class="mini-post" href="{$post.url}">
+                        {if condition="$post.title neq ''"}<strong>{$post.title}</strong>{/if}
+                        <p>{$post.summary}</p>
+                        <div class="mini-post-meta">
+                            <span>{$post.view_count} 浏览</span>
+                            <span>{$post.comment_count} 评论</span>
+                        </div>
+                    </a>
+                    {/volist}
+                </div>
+            </section>
+
+            <section class="panel side-panel topic-panel">
+                <div class="panel-title">
+                    <h2>热门话题</h2>
+                    <span>持续更新</span>
+                </div>
+                <div class="topic-list">
+                    {volist name="hot_topics" id="topic"}
+                    <article class="topic-item">
+                        <div class="topic-meta">
+                            {if condition="$topic.user.avatar neq ''"}
+                            <img src="{$topic.user.avatar}" alt="{$topic.user.nickname}">
+                            {/if}
+                            <span>{$topic.user.nickname}</span>
+                            <em>{$topic.view_count} 浏览</em>
+                        </div>
+                        <strong>{$topic.title}</strong>
+                        <p>{$topic.summary}</p>
+                    </article>
+                    {/volist}
+                </div>
+            </section>
+
+            <section class="panel side-panel site-info-panel">
+                <div class="panel-title">
+                    <h2>站点信息</h2>
+                    <span>基础信息</span>
+                </div>
+                <div class="site-info-copy">
+                    <p>Copyright © 2026 {$site_config.title} · {$site_config.subtitle}</p>
+                    {if condition="$site_record_number neq ''"}
+                    <p>备案号：<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{$site_record_number}</a></p>
+                    {else /}
+                    <p>备案号：待补充</p>
+                    {/if}
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+
+{include file="common/footer" /}
+
+</body>
+</html>

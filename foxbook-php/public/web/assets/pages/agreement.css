@@ -1,0 +1,21 @@
+/* 协议页 */
+.agreement-shell {
+    padding: 22px 0 40px;
+}
+
+.agreement-content {
+    margin-top: 20px;
+    color: #39424c;
+    font-size: 15px;
+}
+
+.agreement-content p,
+.agreement-content li {
+    color: #39424c;
+}
+
+@media (max-width: 720px) {
+    .agreement-shell {
+        padding-top: 16px;
+    }
+}

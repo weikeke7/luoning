@@ -1,0 +1,59 @@
+/**
+ * TDesign 全局品牌主题。
+ *
+ * 组件库默认主题必须先于本文件加载，业务页面不要再单独覆盖品牌色。
+ * 品牌主色与 uni.scss、core/theme.js 保持一致。
+ */
+/* #ifdef H5 */
+:root,
+/* #endif */
+page,
+.page {
+	/* Foxbook 品牌语义色 */
+	--fox-color-brand: #0fdc78;
+	--fox-color-brand-active: #0abf68;
+	--fox-color-brand-disabled: #a7f4ce;
+	--fox-color-brand-light: #effdf6;
+	--fox-color-brand-light-active: #d4fae6;
+	--fox-color-brand-text: #087f48;
+	--fox-color-on-brand: #082b1a;
+
+	/* TDesign 主题色阶 */
+	--td-brand-color-1: #effdf6;
+	--td-brand-color-2: #d4fae6;
+	--td-brand-color-3: #a7f4ce;
+	--td-brand-color-4: #78ecb3;
+	--td-brand-color-5: #45e397;
+	--td-brand-color-6: #24df86;
+	--td-brand-color-7: var(--fox-color-brand);
+	--td-brand-color-8: var(--fox-color-brand-active);
+	--td-brand-color-9: #078f50;
+	--td-brand-color-10: #05663a;
+
+	--td-primary-color-1: var(--td-brand-color-1);
+	--td-primary-color-2: var(--td-brand-color-2);
+	--td-primary-color-3: var(--td-brand-color-3);
+	--td-primary-color-4: var(--td-brand-color-4);
+	--td-primary-color-5: var(--td-brand-color-5);
+	--td-primary-color-6: var(--td-brand-color-6);
+	--td-primary-color-7: var(--td-brand-color-7);
+	--td-primary-color-8: var(--td-brand-color-8);
+	--td-primary-color-9: var(--td-brand-color-9);
+	--td-primary-color-10: var(--td-brand-color-10);
+
+	--td-brand-color: var(--fox-color-brand);
+	--td-brand-color-focus: var(--fox-color-brand-light);
+	--td-brand-color-active: var(--fox-color-brand-active);
+	--td-brand-color-disabled: var(--fox-color-brand-disabled);
+	--td-brand-color-light: var(--fox-color-brand-light);
+	--td-brand-color-light-active: var(--fox-color-brand-light-active);
+
+	/* 普通按钮默认使用胶囊圆角，圆形按钮仍由 shape="circle" 控制 */
+	--td-button-border-radius: var(--td-radius-round);
+
+	/* 保持亮绿色品牌面与文字的可读对比 */
+	--td-button-primary-color: var(--fox-color-on-brand);
+	--td-button-primary-disabled-color: rgba(8, 43, 26, 0.4);
+	--td-text-color-brand: var(--fox-color-brand-text);
+	--td-text-color-link: var(--fox-color-brand-text);
+}

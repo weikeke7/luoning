@@ -1,0 +1,1 @@
+function e(e){return e?e.startsWith(`http://`)||e.startsWith(`https://`)?e:`https://luoning-1.oss-cn-beijing.aliyuncs.com/${e}`:``}export{e as t};

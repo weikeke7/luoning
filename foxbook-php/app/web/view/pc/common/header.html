@@ -1,0 +1,65 @@
+<header class="site-header">
+    <div class="container header-inner">
+        <div class="header-left">
+            <a class="brand" href="/">
+                <img class="brand-logo" src="{$site_config.logo_url}" alt="{$site_config.title}">
+                <div class="brand-copy">
+                    <strong>{$site_config.title}</strong>
+                    <span>{$site_config.subtitle}</span>
+                </div>
+            </a>
+            <nav class="site-nav" aria-label="主导航">
+                {volist name="web_top_nav_items" id="nav"}
+                <a
+                    href="{$nav.url}"
+                    {if condition="!empty($nav.target_blank)"}target="{$nav.target}" rel="noopener noreferrer"{/if}
+                    {if condition="!empty($nav.nav_key) && $current_nav eq $nav.nav_key"}class="active"{/if}
+                >{$nav.title}</a>
+                {/volist}
+            </nav>
+        </div>
+        <div class="header-actions">
+            <form class="header-search" method="get" action="{$header_search_action}">
+                <input type="text" name="keyword" value="{$keyword}" placeholder="{$header_search_placeholder}">
+                <button type="submit">搜索</button>
+            </form>
+            {if condition="!empty($current_user)"}
+            <a class="header-message-link" href="/account/messages" aria-label="消息通知">
+                <span class="header-message-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3a5 5 0 0 0-5 5v2.57c0 .79-.24 1.56-.69 2.21L5 15h14l-1.31-2.22A4.3 4.3 0 0 1 17 10.57V8a5 5 0 0 0-5-5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                {if condition="$unread_message_count gt 0"}
+                <span class="header-message-badge">{if condition="$unread_message_count gt 99"}99+{else /}{$unread_message_count}{/if}</span>
+                {/if}
+            </a>
+            <details class="header-dropdown">
+                <summary class="header-dropdown-toggle">
+                    {if condition="$current_user.avatar neq ''"}
+                    <img src="{$current_user.avatar}" alt="{$current_user.nickname}">
+                    {/if}
+                    <span>{$current_user.nickname}</span>
+                    <i class="header-dropdown-arrow"></i>
+                </summary>
+                <div class="header-dropdown-menu">
+                    <a href="/account">个人中心</a>
+                    <a href="/#post-composer">发布帖子</a>
+                    <a href="/account/logout" class="danger">退出登录</a>
+                </div>
+            </details>
+            {else /}
+            <a class="header-link muted" href="/account/login">登录</a>
+            <a class="header-auth" href="/account/register">注册</a>
+            {/if}
+        </div>
+    </div>
+</header>
+
+{if condition="$flash_notice"}
+<div class="container flash-banner success">{$flash_notice}</div>
+{/if}
+{if condition="$flash_error"}
+<div class="container flash-banner error">{$flash_error}</div>
+{/if}

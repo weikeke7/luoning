@@ -1,0 +1,9 @@
+/foxbook-php/*.gitignore
+/foxbook-php/*.lock
+/foxbook-php/LICENSE
+/foxbook-php/README.md
+/foxbook-php/.user.ini
+/foxbook-php/php-cli.ini
+/foxbook-uni/.gitignore
+/README_UNI.md
+/.codex

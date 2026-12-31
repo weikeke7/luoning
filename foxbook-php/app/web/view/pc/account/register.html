@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+<main class="container auth-shell">
+    <section class="auth-card auth-card-wide">
+        <span class="eyebrow">{$site_config.title}</span>
+        <h1>注册{$site_config.title}账号</h1>
+        <p class="auth-brand-subtitle">{$site_config.subtitle}</p>
+        <p>注册时需要完成邮箱验证。</p>
+
+        <form method="post" action="/account/register" class="stack-form">
+            <label>用户名</label>
+            <input type="text" name="username" value="{$register_form.username}" placeholder="请输入用户名" autocomplete="username">
+            <label>邮箱</label>
+            <input type="email" name="email" value="{$register_form.email}" placeholder="请输入常用邮箱" autocomplete="email">
+            <label>邮箱验证码</label>
+            <div class="verification-row">
+                <input type="text" name="email_code" value="{$register_form.email_code}" placeholder="请输入 6 位验证码" inputmode="numeric" maxlength="6">
+                <button type="button" class="secondary-btn send-code-btn" data-send-code data-scene="register">发送验证码</button>
+            </div>
+            <p class="inline-hint" data-auth-feedback>验证码 10 分钟内有效，注册时会进行校验。</p>
+            <label>密码</label>
+            <input type="password" name="password" placeholder="至少 6 位" autocomplete="new-password">
+            <label>确认密码</label>
+            <input type="password" name="confirm_password" placeholder="请再次输入密码" autocomplete="new-password">
+            <button type="submit" class="primary-btn">创建账号</button>
+            {if condition="!empty($latest_agreement)"}
+            <label class="agreement-check">
+                <input type="checkbox" name="agreement_accepted" value="1" required>
+                <span>我已阅读并同意 <a href="{$latest_agreement.url}" target="_blank" rel="noreferrer">{$latest_agreement.title}</a></span>
+            </label>
+            {/if}
+        </form>
+
+        <p class="helper-text">已有账号？<a href="/account/login">去登录</a></p>
+    </section>
+</main>
+{include file="common/footer" /}
+</body>
+</html>

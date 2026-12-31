@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container account-page-shell">
+    <section class="panel account-editor-card">
+        <form method="post" action="/account/profile" class="account-editor-form" data-profile-editor>
+            <div class="account-editor-layout">
+                <aside class="account-editor-aside">
+                    <input type="hidden" name="avatar" value="{$profile_form.avatar}" data-profile-avatar-input>
+                    <label class="account-editor-avatar-wrap" for="profile-avatar-upload" data-profile-avatar-trigger>
+                        {if condition="$profile_form.avatar neq ''"}
+                        <img src="{$profile_form.avatar}" alt="{$profile_user.nickname}" class="account-editor-avatar" data-profile-avatar-preview>
+                        {else /}
+                        <img hidden alt="{$profile_user.nickname}" class="account-editor-avatar" data-profile-avatar-preview>
+                        {/if}
+                    </label>
+                    <input id="profile-avatar-upload" class="home-composer-file-input" type="file" accept="image/*" data-profile-avatar-upload>
+                    <div class="account-editor-id-block">
+                        <span>ID</span>
+                        <strong>{$profile_user.sn ?: '未生成'}</strong>
+                    </div>
+                </aside>
+
+                <div class="account-editor-grid">
+                    <div class="account-editor-field">
+                        <label for="profile-nickname">昵称</label>
+                        <input id="profile-nickname" type="text" name="nickname" value="{$profile_form.nickname}" maxlength="30" placeholder="请输入昵称" required>
+                    </div>
+                    <div class="account-editor-field">
+                        <label for="profile-email">邮箱</label>
+                        <input id="profile-email" type="email" name="email" value="{$profile_form.email}" maxlength="100" placeholder="请输入常用邮箱" autocomplete="email">
+                    </div>
+                    <div class="account-editor-field">
+                        <label for="profile-phone">手机号</label>
+                        <input id="profile-phone" type="text" name="phone" value="{$profile_form.phone}" maxlength="20" placeholder="请输入手机号" autocomplete="tel">
+                    </div>
+                    <div class="account-editor-field">
+                        <label for="profile-username">账号</label>
+                        <input id="profile-username" type="text" value="{$profile_user.username}" placeholder="未设置" disabled>
+                    </div>
+                    <div class="account-editor-field is-wide">
+                        <label for="profile-introduction">个人简介</label>
+                        <textarea id="profile-introduction" name="introduction" maxlength="255" placeholder="介绍一下你自己，让更多人快速认识你">{$profile_form.introduction}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="account-editor-actions">
+                <button type="submit" class="primary-btn">保存资料</button>
+                <a href="/account" class="secondary-btn">返回个人中心</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+{include file="common/footer" /}
+</body>
+</html>

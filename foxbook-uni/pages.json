@@ -1,0 +1,311 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^q-(.*)": "@/components/q-$1/q-$1.vue",
+			"^t-(.*)": "@/uni_modules/tdesign-uniapp/components/$1/$1.vue"
+		}
+	},
+	"tabBar": {
+		"custom": true,
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"text": "发现"
+			},
+			{
+				"pagePath": "pages/discuss/index",
+				"text": "分类"
+			},
+			{
+				"pagePath": "pages/message/index",
+				"text": "消息"
+			},
+			{
+				"pagePath": "pages/my/index",
+				"text": "我"
+			}
+		]
+	},
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "永宁一地通",
+		"navigationBarBackgroundColor": "#fff",
+		"backgroundColor": "#fff",
+		// #ifdef H5 
+		"navigationStyle": "custom"
+		// #endif 
+	},
+	"uniIdRouter": {},
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "首页-永宁一地通",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/discuss/index",
+			"style": {
+				"navigationBarTitleText": "分类-永宁一地通"
+			}
+		},
+		{
+			"path": "pages/message/index",
+			"style": {
+				"navigationBarTitleText": "消息-永宁一地通"
+			}
+		},
+		{
+			"path": "pages/my/index",
+			"style": {
+				"navigationBarTitleText": "我的-永宁一地通",
+				"navigationStyle": "custom",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/user/account-login",
+			"style": {
+				"navigationBarTitleText": "登录-永宁一地通"
+			}
+		},
+		{
+			"path": "pages/user/register",
+			"style": {
+				"navigationBarTitleText": "注册-永宁一地通"
+			}
+		},
+		{
+			"path": "pages/post/publish",
+			"style": {
+				"navigationBarTitleText": "发布-永宁一地通"
+			}
+		},
+		{
+			"path": "pages/post/poll-editor",
+			"style": {
+				"navigationBarTitleText": "设置投票"
+			}
+		},
+		{
+			"path": "pages/post/detail",
+			"style": {
+				"navigationBarTitleText": "详情-永宁一地通"
+			}
+		},
+		{
+			"path": "pages/user/profile",
+			"style": {
+				"navigationBarTitleText": "个人中心",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/user/profile-edit",
+			"style": {
+				"navigationBarTitleText": "编辑资料"
+			}
+		},
+		{
+			"path": "pages/message/list",
+			"style": {
+				"navigationBarTitleText": "消息列表"
+			}
+		},
+		{
+			"path": "pages/discuss/publish",
+			"style": {
+				"navigationBarTitleText": "发布话题"
+			}
+		},
+		{
+			"path": "pages/discuss/detail",
+			"style": {
+				"navigationBarTitleText": "话题详情"
+			}
+		},
+		{
+			"path": "pages/webview",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/message/system",
+			"style": {
+				"navigationBarTitleText": "系统消息"
+			}
+		},
+		{
+			"path": "pages/message/activity",
+			"style": {
+				"navigationBarTitleText": "活动消息"
+			}
+		},
+		{
+			"path": "pages/message/activity-detail",
+			"style": {
+				"navigationBarTitleText": "活动消息"
+			}
+		},
+		{
+			"path": "pages/search/index",
+			"style": {
+				"navigationBarTitleText": "搜索"
+			}
+		},
+		{
+			"path": "pages/user/wx-login",
+			"style": {
+				"navigationBarTitleText": "微信授权登录",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/agreement",
+			"style": {
+				"navigationBarTitleText": "用户协议"
+			}
+		},
+		{
+			"path": "pages/secondhand/index",
+			"style": {
+				"navigationBarTitleText": "二手闲置",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/secondhand/detail",
+			"style": {
+				"navigationBarTitleText": "闲置详情",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/secondhand/publish",
+			"style": {
+				"navigationBarTitleText": "发布闲置"
+			}
+		},
+		{
+			"path": "pages/secondhand/my",
+			"style": {
+				"navigationBarTitleText": "我的闲置",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/secondhand/messages",
+			"style": {
+				"navigationBarTitleText": "我的留言",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/secondhand/favorites",
+			"style": {
+				"navigationBarTitleText": "我的收藏",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/ride/index",
+			"style": {
+				"navigationBarTitleText": "顺风车",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/ride/detail",
+			"style": {
+				"navigationBarTitleText": "顺风车详情",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/ride/publish",
+			"style": {
+				"navigationBarTitleText": "发布顺风车"
+			}
+		},
+		{
+			"path": "pages/ride/my",
+			"style": {
+				"navigationBarTitleText": "我的顺风车",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/ride/messages",
+			"style": {
+				"navigationBarTitleText": "我的留言",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/ride/favorites",
+			"style": {
+				"navigationBarTitleText": "我的收藏",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/job/index",
+			"style": {
+				"navigationBarTitleText": "本地兼职招聘",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/job/detail",
+			"style": {
+				"navigationBarTitleText": "招聘详情",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/job/publish",
+			"style": {
+				"navigationBarTitleText": "发布招聘"
+			}
+		},
+		{
+			"path": "pages/job/my",
+			"style": {
+				"navigationBarTitleText": "我的招聘",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/job/messages",
+			"style": {
+				"navigationBarTitleText": "招聘留言",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/job/favorites",
+			"style": {
+				"navigationBarTitleText": "招聘收藏",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/job/applications",
+			"style": {
+				"navigationBarTitleText": "报名管理",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/site/announcement",
+			"style": {
+				"navigationBarTitleText": "站点公告",
+				"enablePullDownRefresh": true
+			}
+		}
+	]
+}

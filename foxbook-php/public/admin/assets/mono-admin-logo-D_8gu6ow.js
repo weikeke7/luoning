@@ -1,0 +1,1 @@
+var e=`/admin/mono-admin-logo.png`;export{e as t};

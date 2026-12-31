@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container account-home-shell author-page-shell">
+    <div class="account-home-grid author-page-grid">
+        <div class="account-home-main">
+            <section class="panel account-home-hero author-page-hero">
+                <div class="account-home-user">
+                    {if condition="$author.avatar neq ''"}
+                    <img src="{$author.avatar}" alt="{$author.nickname}" class="account-home-avatar hero-avatar">
+                    {/if}
+                    <div class="account-home-user-copy">
+                        <span class="eyebrow">作者主页</span>
+                        <h1>{$author.nickname}</h1>
+                        {if condition="!empty($author.auth_tags)"}
+                        <div class="inline-auth-tags hero-tags">
+                            {volist name="author.auth_tags" id="tag"}
+                            <span class="inline-auth-tag" style="--tag-color: {$tag.color};">{$tag.name}</span>
+                            {/volist}
+                        </div>
+                        {/if}
+                        <p>{$author.introduction}</p>
+                    </div>
+                </div>
+
+                <div class="account-home-social author-page-social">
+                    <div>
+                        <strong>{$author_stats.post_count}</strong>
+                        <span>帖子</span>
+                    </div>
+                    <div>
+                        <strong>{$author_stats.follow_count}</strong>
+                        <span>关注</span>
+                    </div>
+                    <div>
+                        <strong>{$author_stats.fans_count}</strong>
+                        <span>粉丝</span>
+                    </div>
+                    <div>
+                        <strong>{$author_stats.likes_count}</strong>
+                        <span>获赞</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel account-tabs-panel post-feed-panel author-posts-panel">
+                <div class="section-head author-posts-head">
+                    <div>
+                        <span class="eyebrow">作者内容</span>
+                        <h2>作者发布的内容</h2>
+                    </div>
+                    <p>共 {$pagination.total} 条</p>
+                </div>
+
+                <div class="post-grid homepage-feed post-feed-list">
+                    {volist name="posts" id="post"}
+                    {include file="common/post_card_rich" /}
+                    {/volist}
+                </div>
+
+                {if condition="$pagination.last_page gt 1"}
+                <div class="pagination">
+                    {if condition="$pagination.has_prev"}<a href="{$pagination.prev_url}">上一页</a>{/if}
+                    {volist name="pagination.pages" id="pager"}
+                    <a href="{$pager.url}" {if condition="$pager.active"}class="active"{/if}>{$pager.number}</a>
+                    {/volist}
+                    {if condition="$pagination.has_next"}<a href="{$pagination.next_url}">下一页</a>{/if}
+                </div>
+                {/if}
+            </section>
+        </div>
+
+        <aside class="account-home-side author-page-side">
+            <section class="panel account-side-card author-side-card">
+                <div class="panel-title">
+                    <h2>作者数据</h2>
+                </div>
+                <div class="account-side-list author-side-list">
+                    <div class="account-side-row">
+                        <span>帖子数</span>
+                        <strong>{$author_stats.post_count}</strong>
+                    </div>
+                    <div class="account-side-row">
+                        <span>关注数</span>
+                        <strong>{$author_stats.follow_count}</strong>
+                    </div>
+                    <div class="account-side-row">
+                        <span>粉丝数</span>
+                        <strong>{$author_stats.fans_count}</strong>
+                    </div>
+                    <div class="account-side-row">
+                        <span>获赞数</span>
+                        <strong>{$author_stats.likes_count}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel account-side-card author-side-card">
+                <div class="panel-title">
+                    <h2>账号信息</h2>
+                </div>
+                <div class="account-side-list author-side-list">
+                    <div class="account-side-row">
+                        <span>账号</span>
+                        <strong>{if condition="$author.username neq ''"}{$author.username}{else /}-{/if}</strong>
+                    </div>
+                    <div class="account-side-row">
+                        <span>编号</span>
+                        <strong>{if condition="$author.sn neq ''"}{$author.sn}{else /}-{/if}</strong>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</main>
+
+{include file="common/footer" /}
+</body>
+</html>

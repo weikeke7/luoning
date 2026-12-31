@@ -1,0 +1,235 @@
+/* 消息页：目前路由未启用，样式独立保留，避免再次堆回公共文件 */
+.message-page-shell {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px 0 40px;
+    align-items: start;
+}
+
+.message-sidebar,
+.message-content-panel {
+    padding: 20px;
+    border-radius: 20px;
+}
+
+.message-sidebar {
+    position: sticky;
+    top: 100px;
+}
+
+.message-filter-list,
+.message-feed {
+    display: grid;
+    gap: 12px;
+}
+
+.message-filter-item {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    transition: all var(--transition);
+}
+
+.message-filter-item.is-active,
+.message-filter-item:hover {
+    color: var(--brand-deep);
+    background: rgba(22, 119, 255, 0.08);
+}
+
+.message-filter-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.message-filter-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ff4d4f;
+    color: #fff;
+    font-size: 11px;
+}
+
+.message-list-head,
+.message-feed-head,
+.message-feed-user,
+.message-feed-meta,
+.message-post-snippet {
+    display: flex;
+    align-items: center;
+}
+
+.message-list-head,
+.message-feed-head {
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.message-list-meta,
+.message-feed-user span,
+.message-feed-meta time,
+.message-feed-body p,
+.message-post-copy span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.message-feed-card {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+}
+
+.message-feed-card.is-system {
+    border-color: rgba(232, 177, 42, 0.32);
+    background:
+        radial-gradient(circle at top right, rgba(232, 177, 42, 0.18), transparent 34%),
+        linear-gradient(180deg, #fffdf6 0%, #fff9ec 100%);
+    box-shadow: 0 14px 30px rgba(232, 177, 42, 0.08);
+}
+
+.message-feed-card.unread {
+    border-color: rgba(22, 119, 255, 0.18);
+}
+
+.message-feed-card.is-system.unread {
+    border-color: rgba(232, 177, 42, 0.48);
+}
+
+.message-feed-user {
+    gap: 12px;
+}
+
+.message-feed-user img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.message-feed-user.is-system img {
+    padding: 8px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fff3cc 0%, #ffe3a3 100%);
+    box-shadow: inset 0 0 0 1px rgba(232, 177, 42, 0.35);
+}
+
+.message-feed-meta {
+    gap: 10px;
+}
+
+.message-unread-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff4d4f;
+}
+
+.message-feed-body {
+    display: grid;
+    gap: 10px;
+}
+
+.message-feed-body h3,
+.message-post-copy strong {
+    margin: 0;
+    font-size: 15px;
+}
+
+.message-feed-body p,
+.message-post-copy span {
+    margin: 0;
+}
+
+.message-activity-cover img {
+    width: 100%;
+    max-width: 320px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.message-system-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(232, 177, 42, 0.14);
+    color: #8a6418;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.message-system-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #e8b12a;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.message-post-snippet {
+    gap: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #f5f7fa;
+}
+
+.message-post-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.message-post-snippet img {
+    width: 90px;
+    height: 68px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+@media (max-width: 860px) {
+    .message-page-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .message-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 720px) {
+    .message-list-head,
+    .message-feed-head,
+    .message-post-snippet {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .message-activity-cover img,
+    .message-post-snippet img {
+        width: 100%;
+        height: 180px;
+        max-width: none;
+    }
+}

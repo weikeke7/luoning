@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container account-layout">
+    {include file="account/_nav" /}
+    <div class="account-main">
+        <section class="panel profile-panel">
+            <div class="profile-head">
+                {if condition="$profile_user.avatar neq ''"}
+                <img src="{$profile_user.avatar}" alt="{$profile_user.nickname}" class="hero-avatar">
+                {/if}
+                <div>
+                    <span class="eyebrow">评论记录</span>
+                    <h1>我的评论</h1>
+                    <p>查看你在帖子下的留言和回复记录，快速回到原帖继续互动。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="comment-list account-feed-list">
+                {volist name="my_comments" id="comment"}
+                {include file="account/_comment_card" /}
+                {/volist}
+                {if condition="empty($my_comments)"}
+                <div class="empty-state compact">
+                    <h3>暂时还没有评论记录</h3>
+                    <p>去内容详情页参与讨论后，这里会自动汇总你的发言。</p>
+                </div>
+                {/if}
+            </div>
+        </section>
+    </div>
+</main>
+
+{include file="common/footer" /}
+</body>
+</html>

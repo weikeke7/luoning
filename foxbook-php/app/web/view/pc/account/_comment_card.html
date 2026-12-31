@@ -1,0 +1,19 @@
+<article class="comment-card compact-card">
+    <div class="comment-body account-comment-text">{$comment.content|raw}</div>
+    <div class="account-comment-post-card">
+        {if condition="$comment.post && $comment.post.cover neq ''"}
+        <a class="account-comment-post-cover" href="{$comment.post.url}">
+            <img src="{$comment.post.cover}" alt="{$comment.post.title}">
+        </a>
+        {/if}
+        <div class="account-comment-post-content">
+            <div class="account-comment-post-label">评论于 {$comment.created_at}</div>
+            {if condition="$comment.post && $comment.post.title neq ''"}
+            <a class="comment-post-link account-comment-post-link" href="{$comment.post.url}">{$comment.post.title}</a>
+            {/if}
+            {if condition="$comment.post && $comment.post.summary neq ''"}
+            <p class="account-comment-post-summary">{$comment.post.summary}</p>
+            {/if}
+        </div>
+    </div>
+</article>

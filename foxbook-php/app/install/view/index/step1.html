@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>环境检测 - FoxBook 安装向导</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+        }
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+        }
+        .install-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+        }
+        .install-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .step-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .step-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .step-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #e5e7eb;
+        }
+        .step-dot.active {
+            background-color: var(--primary-color);
+        }
+        .check-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 30px 0;
+        }
+        .check-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f3f4f6;
+            opacity: 0; /* Initial state for animation */
+            animation: fadeIn 0.5s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Staggered animation delays */
+        .check-item:nth-child(1) { animation-delay: 0.1s; }
+        .check-item:nth-child(2) { animation-delay: 0.2s; }
+        .check-item:nth-child(3) { animation-delay: 0.3s; }
+        .check-item:nth-child(4) { animation-delay: 0.4s; }
+        .check-item:nth-child(5) { animation-delay: 0.5s; }
+        .check-item:nth-child(6) { animation-delay: 0.6s; }
+        .check-item:nth-child(7) { animation-delay: 0.7s; }
+
+        .check-item:last-child {
+            border-bottom: none;
+        }
+        .check-name {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .check-status {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-ok {
+            color: var(--success-color);
+        }
+        .status-fail {
+            color: var(--danger-color);
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 12px 32px;
+            font-weight: 600;
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text-main);
+            border: none;
+            padding: 12px 32px;
+            font-weight: 600;
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease 0.8s forwards; /* Delay button appearance */
+        }
+    </style>
+</head>
+<body>
+    <div class="install-container">
+        <div class="install-card">
+            <div class="step-header">
+                <div class="step-progress">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+                <div class="step-title">环境检测</div>
+                <div class="text-muted small">步骤 1/3</div>
+            </div>
+
+            <ul class="check-list">
+                <li class="check-item">
+                    <span class="check-name"><i class="fa-brands fa-php text-primary"></i> PHP 版本 >= 8.1</span>
+                    <span class="check-status {$php_version_ok ? 'status-ok' : 'status-fail'}">
+                        {if condition="$php_version_ok"}
+                            <i class="fa-solid fa-circle-check"></i> {$php_version}
+                        {else /}
+                            <i class="fa-solid fa-circle-xmark"></i> {$php_version}
+                        {/if}
+                    </span>
+                </li>
+                <li class="check-item">
+                    <span class="check-name"><i class="fa-solid fa-globe text-primary"></i> cURL 扩展</span>
+                    <span class="check-status {$curl ? 'status-ok' : 'status-fail'}">
+                        {if condition="$curl"}
+                            <i class="fa-solid fa-circle-check"></i> 已开启
+                        {else /}
+                            <i class="fa-solid fa-circle-xmark"></i> 未开启
+                        {/if}
+                    </span>
+                </li>
+                <li class="check-item">
+                    <span class="check-name"><i class="fa-solid fa-lock text-primary"></i> OpenSSL 扩展</span>
+                    <span class="check-status {$openssl ? 'status-ok' : 'status-fail'}">
+                        {if condition="$openssl"}
+                            <i class="fa-solid fa-circle-check"></i> 已开启
+                        {else /}
+                            <i class="fa-solid fa-circle-xmark"></i> 未开启
+                        {/if}
+                    </span>
+                </li>
+                <li class="check-item">
+                    <span class="check-name"><i class="fa-solid fa-code text-primary"></i> SimpleXML 扩展</span>
+                    <span class="check-status {$simplexml ? 'status-ok' : 'status-fail'}">
+                        {if condition="$simplexml"}
+                            <i class="fa-solid fa-circle-check"></i> 已开启
+                        {else /}
+                            <i class="fa-solid fa-circle-xmark"></i> 未开启
+                        {/if}
+                    </span>
+                </li>
+                <li class="check-item">
+                    <span class="check-name"><i class="fa-solid fa-file text-primary"></i> FileInfo 扩展</span>
+                    <span class="check-status {$fileinfo ? 'status-ok' : 'status-fail'}">
+                        {if condition="$fileinfo"}
+                            <i class="fa-solid fa-circle-check"></i> 已开启
+                        {else /}
+                            <i class="fa-solid fa-circle-xmark"></i> 未开启
+                        {/if}
+                    </span>
+                </li>
+                <li class="check-item">
+                    <span class="check-name"><i class="fa-solid fa-database text-primary"></i> PDO 扩展</span>
+                    <span class="check-status {$pdo ? 'status-ok' : 'status-fail'}">
+                        {if condition="$pdo"}
+                            <i class="fa-solid fa-circle-check"></i> 已开启
+                        {else /}
+                            <i class="fa-solid fa-circle-xmark"></i> 未开启
+                        {/if}
+                    </span>
+                </li>
+                <li class="check-item">
+                    <span class="check-name"><i class="fa-solid fa-server text-primary"></i> PDO MySQL 扩展</span>
+                    <span class="check-status {$pdo_mysql ? 'status-ok' : 'status-fail'}">
+                        {if condition="$pdo_mysql"}
+                            <i class="fa-solid fa-circle-check"></i> 已开启
+                        {else /}
+                            <i class="fa-solid fa-circle-xmark"></i> 未开启
+                        {/if}
+                    </span>
+                </li>
+            </ul>
+            
+            <div class="btn-group">
+                {if condition="$all_ok"}
+                <a href="/install/step2" class="btn btn-primary" onclick="showLoading(this)">下一步 <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                {else /}
+                <a href="/install/step1" class="btn btn-secondary"><i class="fa-solid fa-rotate-right ms-1"></i> 重新检测</a>
+                {/if}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showLoading(btn) {
+            // Prevent double click
+            if (btn.classList.contains('disabled')) return;
+            
+            // Add loading state
+            btn.classList.add('disabled');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin me-2"></i> 加载中...';
+            
+            // Optional: You can restore button state if navigation fails or takes too long
+            // setTimeout(() => {
+            //     btn.classList.remove('disabled');
+            //     btn.innerHTML = originalContent;
+            // }, 10000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<article class="post-card post-card-rich post-card-link" data-post-card-url="{$post.url}" tabindex="0" role="link" aria-label="查看帖子详情">
+    <div class="post-card-layout">
+        {if condition="$post.author.avatar neq ''"}
+        <a class="post-card-avatar" href="/author/{$post.author.id}">
+            <img src="{$post.author.avatar}" alt="{$post.author.nickname}">
+        </a>
+        {/if}
+        <div class="post-card-main">
+            <div class="post-card-head">
+                <div class="post-author-block">
+                    <a class="post-author" href="/author/{$post.author.id}">{$post.author.nickname}</a>
+                    {if condition="!empty($post.author.auth_tags)"}
+                    <div class="inline-auth-tags">
+                        {volist name="post.author.auth_tags" id="tag"}
+                        <span class="inline-auth-tag" style="--tag-color: {$tag.color};">{$tag.name}</span>
+                        {/volist}
+                    </div>
+                    {/if}
+                </div>
+                <em>{$post.created_at}</em>
+            </div>
+            {if condition="$post.title neq ''"}
+            <a class="post-title" href="{$post.url}">
+                {if condition="$post.is_top eq 1"}<span class="inline-state-tag top">置顶</span>{/if}
+                {$post.title}
+            </a>
+            {/if}
+            <p class="post-summary">{$post.summary}</p>
+            {if condition="!empty($post.media)"}
+            <a class="post-media {if condition='count($post.media) eq 1'}single{elseif condition='count($post.media) eq 2'/}double{else /}grid{/if}" href="{$post.url}">
+                {volist name="post.media" id="media"}
+                {if condition="$i <= 3"}
+                <img src="{$media}" alt="{$post.title}">
+                {/if}
+                {/volist}
+            </a>
+            {/if}
+            {if condition="!empty($post.poll_preview)"}
+            <a class="post-poll-preview" href="{$post.url}">
+                <div class="post-poll-preview-head">
+                    <span>投票</span>
+                    <em>{$post.poll_preview.status_text}</em>
+                </div>
+                <strong>{$post.poll_preview.question}</strong>
+                <div class="post-poll-preview-options">
+                    {volist name="post.poll_preview.options" id="option"}
+                    <div>
+                        {if condition="!empty($option.image)"}<img src="{$option.image}" alt="{$option.content}">{/if}
+                        <span>{$option.content}</span>
+                    </div>
+                    {/volist}
+                </div>
+                <small>{$post.poll_preview.participant_count} 人参与 · 共 {$post.poll_preview.option_count} 个选项</small>
+            </a>
+            {/if}
+            <div class="post-card-footer">
+                <div class="post-card-topic">
+                    {if condition="$post.category"}
+                    <a class="post-chip" href="{$post.category.url}">{$post.category.name}</a>
+                    {/if}
+                    {if condition="$post.discuss"}
+                    <a class="post-chip post-chip-topic" href="{$post.discuss.url}"># {$post.discuss.title}</a>
+                    {/if}
+                </div>
+                <div class="post-stats">
+                    <span>{$post.view_count} 浏览</span>
+                    <span>{$post.like_count} 点赞</span>
+                    <span>{$post.comment_count} 评论</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>

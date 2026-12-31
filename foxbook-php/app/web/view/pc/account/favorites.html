@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container account-layout">
+    {include file="account/_nav" /}
+    <div class="account-main">
+        <section class="panel profile-panel">
+            <div class="profile-head">
+                {if condition="$profile_user.avatar neq ''"}
+                <img src="{$profile_user.avatar}" alt="{$profile_user.nickname}" class="hero-avatar">
+                {/if}
+                <div>
+                    <span class="eyebrow">收藏夹</span>
+                    <h1>我的收藏</h1>
+                    <p>集中查看你收藏过的内容，作为个人阅读书签快速回看。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="post-grid homepage-feed account-post-feed">
+                {volist name="my_favorites" id="post"}
+                {include file="common/post_card_rich" /}
+                {/volist}
+                {if condition="empty($my_favorites)"}
+                <div class="empty-state compact">
+                    <h3>还没有收藏内容</h3>
+                    <p>在帖子详情页点一下收藏，常看的内容就会集中出现在这里。</p>
+                </div>
+                {/if}
+            </div>
+        </section>
+    </div>
+</main>
+
+{include file="common/footer" /}
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container account-home-shell">
+    <div class="account-home-grid">
+        <div class="account-home-main">
+            <section class="panel account-home-hero">
+                <div class="account-home-user">
+                    {if condition="$profile_user.avatar neq ''"}
+                    <img src="{$profile_user.avatar}" alt="{$profile_user.nickname}" class="account-home-avatar">
+                    {/if}
+                    <div class="account-home-user-copy">
+                        <div class="account-home-user-bar">
+                            <div>
+                                <h1>{$profile_user.nickname}</h1>
+                                <div class="account-home-user-meta">
+                                    <span>ID {$profile_user.sn}</span>
+                                </div>
+                            </div>
+                            <a href="/account/profile" class="account-home-edit-icon" aria-label="编辑资料" title="编辑资料">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 20.5h4.25L18.8 9.95a1.5 1.5 0 0 0 0-2.12l-2.63-2.63a1.5 1.5 0 0 0-2.12 0L3.5 15.75V20.5Zm2-1.99v-.99l8.76-8.77.99.99-8.77 8.77H6Zm10.49-10.49-.99-.99 1.06-1.06.99.99-1.06 1.06Z"></path>
+                                </svg>
+                            </a>
+                        </div>
+                        <p>{$profile_user.introduction}</p>
+                    </div>
+                </div>
+                <div class="account-home-social">
+                    <div>
+                        <strong>{$profile_user.post_count}</strong>
+                        <span>动态</span>
+                    </div>
+                    <div>
+                        <strong>{$profile_user.follow_count}</strong>
+                        <span>关注</span>
+                    </div>
+                    <div>
+                        <strong>{$profile_user.fans_count}</strong>
+                        <span>粉丝</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel account-tabs-panel" data-tabs-root data-tabs-default="posts">
+                <div class="account-tabs" role="tablist" aria-label="个人主页内容切换">
+                    <button type="button" class="account-tab is-active" data-tab="posts">动态</button>
+                    <button type="button" class="account-tab" data-tab="favorites">收藏</button>
+                    <button type="button" class="account-tab" data-tab="likes">点赞</button>
+                    <button type="button" class="account-tab" data-tab="comments">评论</button>
+                </div>
+
+                <div class="account-tab-panels">
+                    <section class="account-tab-panel is-active" data-tab-panel="posts">
+                        <div class="post-grid homepage-feed account-post-feed">
+                            {volist name="my_posts" id="post"}
+                            {include file="common/post_card_rich" /}
+                            {/volist}
+                            {if condition="empty($my_posts)"}
+                            <div class="empty-state compact">
+                                <h3>还没有动态</h3>
+                                <p>你的帖子发布后会展示在这里。</p>
+                            </div>
+                            {/if}
+                        </div>
+                    </section>
+
+                    <section class="account-tab-panel" data-tab-panel="favorites" hidden>
+                        <div class="post-grid homepage-feed account-post-feed">
+                            {volist name="my_favorites" id="post"}
+                            {include file="common/post_card_rich" /}
+                            {/volist}
+                            {if condition="empty($my_favorites)"}
+                            <div class="empty-state compact">
+                                <h3>暂无收藏内容</h3>
+                                <p>你收藏的帖子会集中展示在这里。</p>
+                            </div>
+                            {/if}
+                        </div>
+                    </section>
+
+                    <section class="account-tab-panel" data-tab-panel="likes" hidden>
+                        <div class="post-grid homepage-feed account-post-feed">
+                            {volist name="my_likes" id="post"}
+                            {include file="common/post_card_rich" /}
+                            {/volist}
+                            {if condition="empty($my_likes)"}
+                            <div class="empty-state compact">
+                                <h3>暂无点赞内容</h3>
+                                <p>你点赞过的帖子会显示在这里。</p>
+                            </div>
+                            {/if}
+                        </div>
+                    </section>
+
+                    <section class="account-tab-panel" data-tab-panel="comments" hidden>
+                        <div class="comment-list account-feed-list">
+                            {volist name="my_comments" id="comment"}
+                            {include file="account/_comment_card" /}
+                            {/volist}
+                            {if condition="empty($my_comments)"}
+                            <div class="empty-state compact">
+                                <h3>暂无评论内容</h3>
+                                <p>参与讨论后，这里会展示你的评论记录。</p>
+                            </div>
+                            {/if}
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </div>
+
+        <aside class="account-home-side">
+            <section class="panel account-side-card">
+                <div class="panel-title">
+                    <h2>个人成就</h2>
+                </div>
+                <div class="account-side-list">
+                    <div class="account-side-row">
+                        <span>动态发布</span>
+                        <strong>{$profile_user.post_count}</strong>
+                    </div>
+                    <div class="account-side-row">
+                        <span>收藏内容</span>
+                        <strong>{$my_favorites|count}</strong>
+                    </div>
+                    <div class="account-side-row">
+                        <span>点赞内容</span>
+                        <strong>{$my_likes|count}</strong>
+                    </div>
+                    <div class="account-side-row">
+                        <span>评论次数</span>
+                        <strong>{$my_comments|count}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel account-side-card">
+                <div class="account-side-stats">
+                    <div>
+                        <span>关注中</span>
+                        <strong>{$profile_user.follow_count}</strong>
+                    </div>
+                    <div>
+                        <span>关注者</span>
+                        <strong>{$profile_user.fans_count}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel account-side-card">
+                <div class="panel-title">
+                    <h2>资料管理</h2>
+                </div>
+                <div class="account-side-list">
+                    <div class="account-side-row">
+                        <span>账号</span>
+                        <strong>{if condition="$profile_user.username neq ''"}{$profile_user.username}{else /}-{/if}</strong>
+                    </div>
+                    <div class="account-side-row">
+                        <span>编号</span>
+                        <strong>{if condition="$profile_user.sn neq ''"}{$profile_user.sn}{else /}-{/if}</strong>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</main>
+
+{include file="common/footer" /}
+</body>
+</html>

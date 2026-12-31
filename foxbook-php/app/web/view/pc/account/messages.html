@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container">
+    <section class="message-page-shell">
+        <aside class="panel message-sidebar">
+            <nav class="message-filter-list" aria-label="消息分类">
+                {volist name="message_filters" id="filter"}
+                <a href="{$filter.url}" class="message-filter-item{if condition='$filter.active'} is-active{/if}">
+                    <span class="message-filter-copy">
+                        <span>{$filter.label}</span>
+                        {if condition="$filter.count gt 0"}
+                        <span class="message-filter-badge">{$filter.count}</span>
+                        {/if}
+                    </span>
+                </a>
+                {/volist}
+            </nav>
+        </aside>
+
+        <section class="panel message-content-panel">
+            <div class="message-list-head">
+                <div class="message-list-meta">{$current_message_filter_label} - 共 {$message_total} 条，未读 {$current_filter_unread_count} 条</div>
+                {if condition="$current_filter_unread_count gt 0"}
+                <form method="post" action="/account/messages/read-all" class="message-mark-form">
+                    <input type="hidden" name="filter" value="{$current_message_filter}">
+                    <input type="hidden" name="page" value="{$message_pagination.page}">
+                    <button type="submit" class="secondary-btn">全部标为已读</button>
+                </form>
+                {/if}
+            </div>
+
+            <div class="message-feed">
+                {volist name="message_list" id="message"}
+                <article id="message-{$message.id}" class="message-feed-card{if condition='!$message.is_read'} unread{/if}{if condition='$message.type eq 9'} is-system{/if}">
+                    <div class="message-feed-head">
+                        <div class="message-feed-user{if condition='$message.type eq 9'} is-system{/if}">
+                            {if condition="$message.sender.avatar neq ''"}
+                            <img src="{$message.sender.avatar}" alt="{$message.sender.nickname}">
+                            {/if}
+                            <div>
+                                <strong>{$message.sender.nickname}</strong>
+                                <span>{if condition='$message.type eq 9'}平台通知{else /}{$message.type_text}{/if}</span>
+                            </div>
+                        </div>
+                        <div class="message-feed-meta">
+                            <time datetime="{$message.created_at_full}">{$message.created_at}</time>
+                            {if condition="!$message.is_read"}<span class="message-unread-dot"></span>{/if}
+                        </div>
+                    </div>
+
+                    <a href="{$message.action_url}" class="message-feed-body">
+                        <h3>{$message.headline}</h3>
+                        <p>{$message.content}</p>
+
+                        {if condition="$message.type eq 9"}
+                        <div class="message-system-note">
+                            <span class="message-system-tag">SYSTEM</span>
+                            <span>这是一条来自平台管理后台的系统通知。</span>
+                        </div>
+                        {/if}
+
+                        {if condition="$message.activity && $message.activity.cover neq ''"}
+                        <div class="message-activity-cover">
+                            <img src="{$message.activity.cover}" alt="活动封面">
+                        </div>
+                        {/if}
+
+                        {if condition="$message.post"}
+                        <div class="message-post-snippet">
+                            <div class="message-post-copy">
+                                <strong>{if condition="$message.post.title neq ''"}{$message.post.title}{else /}原帖内容{/if}</strong>
+                                <span>{if condition="$message.post.summary neq ''"}{$message.post.summary}{else /}点击查看相关帖子{/if}</span>
+                            </div>
+                            {if condition="$message.post.cover neq ''"}
+                            <img src="{$message.post.cover}" alt="帖子封面">
+                            {/if}
+                        </div>
+                        {/if}
+                    </a>
+
+                </article>
+                {/volist}
+
+                {if condition="empty($message_list)"}
+                <div class="empty-state compact">
+                    <h3>暂无消息</h3>
+                    <p>当前分类下还没有消息。</p>
+                </div>
+                {/if}
+            </div>
+
+            {if condition="$message_pagination.last_page gt 1"}
+            <div class="pagination">
+                {if condition="$message_pagination.has_prev"}<a href="{$message_pagination.prev_url}">上一页</a>{/if}
+                {volist name="message_pagination.pages" id="pager"}
+                <a href="{$pager.url}" {if condition="$pager.active"}class="active"{/if}>{$pager.number}</a>
+                {/volist}
+                {if condition="$message_pagination.has_next"}<a href="{$message_pagination.next_url}">下一页</a>{/if}
+            </div>
+            {/if}
+        </section>
+    </section>
+</main>
+
+{include file="common/footer" /}
+</body>
+</html>

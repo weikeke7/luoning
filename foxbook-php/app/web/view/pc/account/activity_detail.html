@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    {include file="common/head" /}
+</head>
+<body>
+{include file="common/header" /}
+
+<main class="container activity-detail-shell">
+    <section class="panel activity-detail-card">
+        <div class="activity-detail-head">
+            <a href="{$activity_detail.back_url}" class="secondary-btn">返回活动消息</a>
+            <span class="activity-detail-time">{$activity_detail.created_at}</span>
+        </div>
+        <div class="activity-detail-copy">
+            <h1>{$activity_detail.title}</h1>
+        </div>
+        {if condition="$activity_detail.cover neq ''"}
+        <div class="activity-detail-cover">
+            <img src="{$activity_detail.cover}" alt="活动封面">
+        </div>
+        {/if}
+        <div class="activity-detail-content">{$activity_detail.content|raw}</div>
+    </section>
+</main>
+
+{include file="common/footer" /}
+</body>
+</html>
