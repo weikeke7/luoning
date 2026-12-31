@@ -25,6 +25,9 @@
          @action="onAction"
        >
          <template #moderation_status="{ record }"><ContentModeration type="comment" :id="record.id" :status="record.moderation_status" @done="dataListRef.refreshData()" /></template>
+        <template #status="{ record }">
+          <a-tag :color="record.status === 1 ? 'green' : 'red'">{{ record.status === 1 ? '上架' : '下架' }}</a-tag>
+        </template>
         <template #user="{ record }">
           <div v-if="record.user" class="user-cell">
             <a-avatar :size="32" :src="record.user.avatar ? getImageUrl(record.user.avatar) : undefined">
@@ -56,6 +59,9 @@
           </a-descriptions-item>
           <a-descriptions-item label="评论内容">
             <div class="whitespace-pre-wrap">{{ currentComment.content }}</div>
+          </a-descriptions-item>
+          <a-descriptions-item label="上架状态">
+            {{ currentComment.status === 1 ? '上架' : '下架' }}
           </a-descriptions-item>
           <a-descriptions-item label="所属帖子">
             <div v-if="currentComment.post">
@@ -105,6 +111,29 @@ const searchFields = [
     placeholder: '请输入评论内容'
   },
   {
+    label: '审核状态',
+    prop: 'moderation_status',
+    type: 'select',
+    placeholder: '请选择审核状态',
+    options: [
+      { label: '检测中', value: 0 },
+      { label: '已通过', value: 1 },
+      { label: '待人工复核', value: 2 },
+      { label: '已驳回', value: 3 },
+      { label: '检测异常', value: 4 }
+    ]
+  },
+  {
+    label: '上架状态',
+    prop: 'status',
+    type: 'select',
+    placeholder: '请选择上架状态',
+    options: [
+      { label: '上架', value: 1 },
+      { label: '下架', value: 0 }
+    ]
+  },
+  {
     label: '评论用户ID',
     prop: 'user_id',
     type: 'input',
@@ -134,6 +163,7 @@ const rowSelection = {
 
 const columns = [
   { title: '审核状态', dataIndex: 'moderation_status', width: 150, slot: true },
+  { title: '上架状态', dataIndex: 'status', width: 100, slot: true },
   {
     title: '用户',
     dataIndex: 'user',
@@ -168,10 +198,12 @@ const columns = [
   {
     title: '操作',
     key: 'action',
-    width: 200,
+    width: 240,
     type: 'action',
     options: [
-      { title: '查看', key: 'view' }
+      { title: '查看', key: 'view' },
+      { title: '上架/下架', key: 'toggleStatus' },
+      { title: '删除', key: 'delete', type: 'delete' }
     ]
   }
 ]
@@ -188,7 +220,30 @@ function onAction(action, record) {
   if (action.key === 'view') {
     currentComment.value = record
     detailModalVisible.value = true
+  } else if (action.key === 'toggleStatus') {
+    toggleStatus(record)
   }
+}
+
+function toggleStatus(record) {
+  const targetStatus = record.status === 1 ? 0 : 1
+  const actionText = targetStatus === 1 ? '上架' : '下架'
+  Modal.confirm({
+    title: `确认${actionText}`,
+    content: targetStatus === 0
+      ? '下架后评论将从用户端隐藏，内容不会被删除，之后可以重新上架。'
+      : '上架后，审核通过的评论会重新在用户端展示。',
+    onOk() {
+      return baseAPI.post('comment/updateCommentStatus', { id: record.id, status: targetStatus }).then((res) => {
+        if (res.code === 200) {
+          message.success(res.message || `${actionText}成功`)
+          dataListRef.value.refreshData()
+        } else {
+          message.error(res.message || `${actionText}失败`)
+        }
+      })
+    }
+  })
 }
 
 function handleBatchDelete() {
@@ -202,13 +257,17 @@ function handleBatchDelete() {
     content: `确定要删除选中的 ${selectedRowKeys.value.length} 条评论吗？`,
     onOk() {
       return baseAPI.post('comment/batchDeleteComments', { ids: selectedRowKeys.value })
-        .then(() => {
-          message.success('批量删除成功')
-          selectedRowKeys.value = []
-          dataListRef.value.refreshData()
+        .then((res) => {
+          if (res.code === 200) {
+            message.success(res.message || '批量删除成功')
+            selectedRowKeys.value = []
+            dataListRef.value.refreshData()
+          } else {
+            message.error(res.message || '批量删除失败')
+          }
         })
-        .catch(() => {
-          message.error('批量删除失败')
+        .catch((error) => {
+          message.error(error.message || '批量删除失败')
         })
     }
   })

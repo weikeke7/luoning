@@ -506,7 +506,7 @@ class BaseFrontendController
     {
         return FavoritesModel::with(['post', 'post.user', 'post.poll.options'])
             ->where('user_id', $userId)
-            ->whereHas('post', static fn ($post) => $post->where('moderation_status', 1))
+            ->whereHas('post', static fn ($post) => $post->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->orderByDesc('created_at')
             ->limit($limit)
             ->get()
@@ -522,7 +522,7 @@ class BaseFrontendController
     {
         return LikesModel::with(['post', 'post.user', 'post.poll.options'])
             ->where('user_id', $userId)
-            ->whereHas('post', static fn ($post) => $post->where('moderation_status', 1))
+            ->whereHas('post', static fn ($post) => $post->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->orderByDesc('created_at')
             ->limit($limit)
             ->get()
@@ -539,7 +539,8 @@ class BaseFrontendController
         return CommentsModel::with(['post.user', 'post.poll.options', 'to_user', 'user'])
             ->where('user_id', $userId)
             ->where('moderation_status', 1)
-            ->whereHas('post', static fn ($post) => $post->where('moderation_status', 1))
+            ->where('status', CommentsModel::STATUS_ON_SHELF)
+            ->whereHas('post', static fn ($post) => $post->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->orderByDesc('created_at')
             ->limit($limit)
             ->get()

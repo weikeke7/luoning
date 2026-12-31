@@ -32,19 +32,20 @@ class Post extends BaseApi
 
     protected function buildBaseQuery(): mixed
     {
-        return parent::buildBaseQuery()->where('moderation_status', 1);
+        return parent::buildBaseQuery()->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF);
     }
 
     public function getListByPage(Request $request): mixed
     {
         $pageSize = max(1, min(self::MAX_PAGE_SIZE, (int)$request->input('pageSize', self::DEFAULT_PAGE_SIZE)));
         $queryForm = $request->input('queryForm', []);
+        $viewerId = $this->getUserId(false) ?: null;
 
         $query = $this->buildBaseQuery();
         $this->handleSearchConditions($query, $queryForm);
 
         $paginate = $this->applyPostOrder($query)->paginate($pageSize);
-        $this->appendContentHtmlToPaginatedPosts($paginate);
+        $this->appendContentHtmlToPaginatedPosts($paginate, null, $viewerId);
 
         return $this->dataByPage($paginate);
     }
@@ -83,11 +84,11 @@ class Post extends BaseApi
         $userId = $this->getUserId();
 
         $list = FavoritesModel::where('user_id', $userId)
-            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1))
+            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->orderBy('created_at', 'desc')
             ->with(["post.user.authTagItems", "post.poll.options", "user.authTagItems"])
             ->paginate(self::DEFAULT_PAGE_SIZE);
-        $this->appendContentHtmlToPaginatedPosts($list, 'post');
+        $this->appendContentHtmlToPaginatedPosts($list, 'post', $userId);
 
         return $this->dataByPage($list);
     }
@@ -98,11 +99,11 @@ class Post extends BaseApi
         $userId = $this->getUserId();
 
         $list = LikesModel::where('user_id', $userId)
-            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1))
+            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->orderBy('created_at', 'desc')
             ->with(["post.user.authTagItems", "post.poll.options", "user.authTagItems"])
             ->paginate(self::DEFAULT_PAGE_SIZE);
-        $this->appendContentHtmlToPaginatedPosts($list, 'post');
+        $this->appendContentHtmlToPaginatedPosts($list, 'post', $userId);
 
         return $this->dataByPage($list);
     }
@@ -113,9 +114,10 @@ class Post extends BaseApi
         $userId = $this->getUserId();
 
         $list = $this->applyPostOrder(
-            PostModel::where('user_id', $userId)->with(["user.authTagItems", "discuss:id,title", "poll.options"])
+            PostModel::where('user_id', $userId)->where('status', PostModel::STATUS_ON_SHELF)
+                ->with(["user.authTagItems", "discuss:id,title", "poll.options"])
         )->paginate(self::DEFAULT_PAGE_SIZE);
-        $this->appendContentHtmlToPaginatedPosts($list);
+        $this->appendContentHtmlToPaginatedPosts($list, null, $userId);
 
         return $this->dataByPage($list);
     }
@@ -138,11 +140,11 @@ class Post extends BaseApi
         }
 
         $list = FavoritesModel::where('user_id', $userId)
-            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1))
+            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->orderBy('created_at', 'desc')
             ->with(["post.user.authTagItems", "post.poll.options", "user.authTagItems"])
             ->paginate(self::DEFAULT_PAGE_SIZE);
-        $this->appendContentHtmlToPaginatedPosts($list, 'post');
+        $this->appendContentHtmlToPaginatedPosts($list, 'post', $userId);
 
         return $this->dataByPage($list);
     }
@@ -165,11 +167,11 @@ class Post extends BaseApi
         }
 
         $list = LikesModel::where('user_id', $userId)
-            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1))
+            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->orderBy('created_at', 'desc')
             ->with(["post.user.authTagItems", "post.poll.options"])
             ->paginate(self::DEFAULT_PAGE_SIZE);
-        $this->appendContentHtmlToPaginatedPosts($list, 'post');
+        $this->appendContentHtmlToPaginatedPosts($list, 'post', $userId);
 
         return $this->dataByPage($list);
     }
@@ -189,7 +191,7 @@ class Post extends BaseApi
         $postId = $params['post_id'];
 
         // 检查帖子是否存在
-        $post = PostModel::where('moderation_status', 1)->find($postId);
+        $post = PostModel::where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)->find($postId);
         if (!$post) {
             return $this->fail('帖子不存在');
         }
@@ -206,22 +208,23 @@ class Post extends BaseApi
             return $this->fail('帖子不存在');
         }
 
-        if (!$result['active']) {
-            return $this->success(['is_liked' => false], '取消点赞成功');
-        }
-
         $post = $result['post'];
 
         // 只有首次点赞才发送通知，避免重复取消/重试造成噪音消息。
-        MessageService::sendMessage(
-            $userId,
-            $post->user_id,
-            '赞了你的帖子',
-            MessageModel::TYPE_LIKE,
-            $postId
-        );
+        if ($result['active']) {
+            MessageService::sendMessage(
+                $userId,
+                $post->user_id,
+                '赞了你的帖子',
+                MessageModel::TYPE_LIKE,
+                $postId
+            );
+        }
 
-        return $this->success(['is_liked' => true], '点赞成功');
+        return $this->success([
+            'is_liked' => (bool) $result['active'],
+            'like_count' => (int) $post->like_count
+        ], $result['active'] ? '点赞成功' : '取消点赞成功');
     }
 
     //收藏帖子
@@ -239,7 +242,7 @@ class Post extends BaseApi
         $postId = $params['post_id'];
 
         // 检查帖子是否存在
-        $post = PostModel::where('moderation_status', 1)->find($postId);
+        $post = PostModel::where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)->find($postId);
         if (!$post) {
             return $this->fail('帖子不存在');
         }
@@ -256,21 +259,22 @@ class Post extends BaseApi
             return $this->fail('帖子不存在');
         }
 
-        if (!$result['active']) {
-            return $this->success(['is_favorited' => false], '取消收藏成功');
-        }
-
         $post = $result['post'];
 
-        MessageService::sendMessage(
-            $userId,
-            $post->user_id,
-            '收藏了你的帖子',
-            MessageModel::TYPE_FAVORITE,
-            $postId
-        );
+        if ($result['active']) {
+            MessageService::sendMessage(
+                $userId,
+                $post->user_id,
+                '收藏了你的帖子',
+                MessageModel::TYPE_FAVORITE,
+                $postId
+            );
+        }
 
-        return $this->success(['is_favorited' => true], '收藏成功');
+        return $this->success([
+            'is_favorited' => (bool) $result['active'],
+            'favorite_count' => (int) $post->favorite_count
+        ], $result['active'] ? '收藏成功' : '取消收藏成功');
     }
 
     //获取帖子详情
@@ -289,7 +293,7 @@ class Post extends BaseApi
             $postId = $params["id"];
 
             // 获取帖子基本信息
-            $query = parent::buildBaseQuery()->where(function ($query) use ($userId) {
+            $query = parent::buildBaseQuery()->where('status', PostModel::STATUS_ON_SHELF)->where(function ($query) use ($userId) {
                 $query->where('moderation_status', 1);
                 if ($userId) {
                     $query->orWhere('user_id', $userId);
@@ -310,7 +314,7 @@ class Post extends BaseApi
                 $post->is_favorited = false;
             }
 
-            if ((int) $post->moderation_status === 1) {
+            if ((int) $post->moderation_status === 1 && (int) $post->status === PostModel::STATUS_ON_SHELF) {
                 $post->increment('view_count');
             }
 
@@ -353,9 +357,9 @@ class Post extends BaseApi
         return new PostInteractionService();
     }
 
-    private function appendContentHtmlToPaginatedPosts($paginate, ?string $relation = null): void
+    private function appendContentHtmlToPaginatedPosts($paginate, ?string $relation = null, ?string $viewerId = null): void
     {
-        $paginate->setCollection($paginate->getCollection()->map(function ($item) use ($relation) {
+        $items = $paginate->getCollection()->map(function ($item) use ($relation) {
             if ($relation !== null) {
                 $related = $item->{$relation} ?? null;
                 if ($related instanceof PostModel) {
@@ -370,7 +374,9 @@ class Post extends BaseApi
             }
 
             return $item;
-        }));
+        });
+        $this->interactionService()->annotateViewerState($items, $viewerId, $relation);
+        $paginate->setCollection($items);
     }
 
     private function appendContentHtml(?PostModel $post): ?PostModel

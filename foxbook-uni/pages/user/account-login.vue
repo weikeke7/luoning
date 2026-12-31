@@ -40,7 +40,7 @@
         登录即表示同意
         <text class="agreement-link" @click="openUserAgreement">《用户协议》</text>
         和
-        <text class="agreement-link" @click="openUserAgreement">《隐私政策》</text>
+        <text class="agreement-link" @click="openPrivacyPolicy">《隐私政策》</text>
       </view>
     </view>
   </view>
@@ -103,6 +103,12 @@ async function handleSubmit() {
 function openUserAgreement() {
   uni.navigateTo({
     url: '/pages/agreement?id=1'
+  })
+}
+
+function openPrivacyPolicy() {
+  uni.navigateTo({
+    url: '/pages/agreement?id=2'
   })
 }
 

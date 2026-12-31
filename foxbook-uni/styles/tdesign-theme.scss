@@ -10,12 +10,15 @@
 page,
 .page {
 	/* Foxbook 品牌语义色 */
-	--fox-color-brand: #0fdc78;
-	--fox-color-brand-active: #0abf68;
+	--fox-color-brand: #00c885;
+	--fox-color-brand-active: #00af75;
+	--fox-page-bg: #f6f7f8;
+	--td-tab-track-color: var(--fox-color-brand);
+	--td-tab-item-active-color: #1f2329;
 	--fox-color-brand-disabled: #a7f4ce;
 	--fox-color-brand-light: #effdf6;
 	--fox-color-brand-light-active: #d4fae6;
-	--fox-color-brand-text: #087f48;
+	--fox-color-brand-text: #087756;
 	--fox-color-on-brand: #082b1a;
 
 	/* TDesign 主题色阶 */

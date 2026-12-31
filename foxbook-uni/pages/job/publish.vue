@@ -281,7 +281,7 @@ async function onPublish() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #f5f6f8; padding-bottom: 60rpx; }
+.page { min-height: 100vh; background: #f6f7f8; padding-bottom: 60rpx; }
 .login-wrap { display: flex; flex-direction: column; align-items: center; gap: 24rpx; padding-top: 220rpx; }
 .login-tip { font-size: 28rpx; color: #888; }
 .form-body { padding: 20rpx 24rpx; }
@@ -297,8 +297,8 @@ async function onPublish() {
 .col-item .form-label { margin-top: 0; }
 .textarea { width: 100%; min-height: 240rpx; box-sizing: border-box; padding: 20rpx; border-radius: 12rpx; background: #f7f8fa; font-size: 28rpx; line-height: 1.6; }
 .word-count { margin-top: 8rpx; text-align: right; font-size: 22rpx; color: #999; }
-.tips-card { margin-top: 20rpx; padding: 24rpx; background: #f1f6ff; border-radius: 20rpx; }
-.tips-title { font-size: 26rpx; font-weight: 600; color: #2c5fc9; margin-bottom: 10rpx; }
-.tips-line { font-size: 23rpx; line-height: 1.7; color: #6d83a8; }
+.tips-card { margin-top: 20rpx; padding: 24rpx; background: #e8faf3; border-radius: 20rpx; }
+.tips-title { font-size: 26rpx; font-weight: 600; color: #087756; margin-bottom: 10rpx; }
+.tips-line { font-size: 23rpx; line-height: 1.7; color: #57766a; }
 .submit-wrap { margin-top: 32rpx; }
 </style>

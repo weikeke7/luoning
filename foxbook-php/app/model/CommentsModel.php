@@ -8,6 +8,9 @@ namespace app\model;
 
 class CommentsModel extends BaseModel
 {
+    public const STATUS_OFF_SHELF = 0;
+    public const STATUS_ON_SHELF = 1;
+
     protected $table = 'comments';
 
     protected $casts = [

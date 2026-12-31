@@ -201,6 +201,35 @@ class ContentModerationService
         });
     }
 
+    /**
+     * 管理员保存话题时由人工直接公开，不把无微信身份的种子作者伪装成机审结果。
+     * 每次保存都换审核版本，使旧版本的异步回调失效。
+     */
+    public function publishDiscussByAdmin(string $id, string $adminId, string $reason): DiscussModel
+    {
+        $id = trim($id);
+        $adminId = trim($adminId);
+        $reason = trim($reason);
+        if ($id === '' || $adminId === '' || $reason === '' || mb_strlen($reason) > 500) {
+            throw new RuntimeException('管理员及公开原因不能为空，原因不能超过500字');
+        }
+
+        return Db::transaction(function () use ($id, $adminId, $reason) {
+            $topic = $this->lockTarget('discuss', $id);
+            if (!$topic instanceof DiscussModel) {
+                throw new RuntimeException('话题不存在');
+            }
+            $topic->moderation_status = self::APPROVED;
+            $topic->moderation_reason = null;
+            $topic->moderation_version = Uuid::uuid7()->toString();
+            $topic->save();
+            $this->log('discuss', $topic, 'approve', $reason, $adminId);
+            $this->approved('discuss', $topic);
+
+            return $topic;
+        });
+    }
+
     /** 未知 trace 返回 false 让旧模块处理；收件日志保证早到回调不丢失。 */
     public function callback(array $message): bool
     {
@@ -418,7 +447,8 @@ class ContentModerationService
     {
         if ($type === 'comment') {
             $post = PostModel::whereKey($row->post_id)->lockForUpdate()->first();
-            if (!$post || (int) $post->moderation_status !== self::APPROVED) {
+            if (!$post || (int) $post->moderation_status !== self::APPROVED
+                || (int) $post->status !== PostModel::STATUS_ON_SHELF) {
                 return false;
             }
             foreach (['root_id', 'parent_id'] as $field) {
@@ -431,6 +461,7 @@ class ContentModerationService
                 }
                 $ancestor = CommentsModel::whereKey($ancestorId)->lockForUpdate()->first();
                 if (!$ancestor || (int) $ancestor->moderation_status !== self::APPROVED
+                    || (int) $ancestor->status !== CommentsModel::STATUS_ON_SHELF
                     || (string) $ancestor->post_id !== (string) $row->post_id) {
                     return false;
                 }

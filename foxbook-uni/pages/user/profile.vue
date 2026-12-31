@@ -12,12 +12,12 @@
 		/>
 		<view v-if="backgroundImage" class="head-bg-mask"></view>
 	</view>
-	<view class="page-content">
+	<view class="page-content" :class="{ 'has-cover': backgroundImage }">
 		<!-- 基本信息 -->
-		<view v-if="userInfo" class="user-info" :class="{ 'user-info-on-bg': backgroundImage }">
+		<view v-if="userInfo" class="user-info">
 			<t-avatar
 				class="user-avatar"
-				size="120rpx"
+				size="88rpx"
 				shape="circle"
 				custom-style="--td-avatar-bg-color: #f2f3f5; --td-avatar-content-color: #8c8c8c;"
 				:image="avatarLoadFailed ? '' : avatarImage"
@@ -32,7 +32,7 @@
 						v-if="utils.getUserAuthColor(userInfo)"
 						:name="utils.userAuthIconName"
 						:color="utils.getUserAuthColor(userInfo)"
-						size="28rpx"
+						size="24rpx"
 					/>
 					<view
 						v-if="userInfo.level_growth && userInfo.level_growth.level"
@@ -49,8 +49,8 @@
 				<view class="intro">{{ userInfo.introduction || '这人很懒，没有留下什么...' }}</view>
 			</view>
 			<!-- 关注按钮 -->
-			<view v-if="!isOwnProfile" class="follow-btn-wrap">
-				<t-button :theme="isFollowing || isMutualFollowing ? 'default' : 'primary'" size="small" :class="{ followed: isFollowing || isMutualFollowing }" @click="toggleFollow">
+			<view v-if="!isOwnProfile" class="profile-action">
+				<t-button :theme="isFollowing || isMutualFollowing ? 'default' : 'primary'" size="small" :loading="followSubmitting" :disabled="followSubmitting" :class="{ followed: isFollowing || isMutualFollowing }" @click="toggleFollow">
 					{{ getMutualFollowText() }}
 				</t-button>
 			</view>
@@ -58,11 +58,21 @@
 
 		<!-- 统计区块 -->
 		<view class="count-wrap">
-			<view class="count-item">
+			<view
+				class="count-item"
+				:class="{ 'count-link': isOwnProfile }"
+				:hover-class="isOwnProfile ? 'count-item-hover' : 'none'"
+				@click="openFollowList('following')"
+			>
 				<view class="num">{{ userInfo?.follow_count || 0 }}</view>
 				<view class="desc">关注</view>
 			</view>
-			<view class="count-item">
+			<view
+				class="count-item"
+				:class="{ 'count-link': isOwnProfile }"
+				:hover-class="isOwnProfile ? 'count-item-hover' : 'none'"
+				@click="openFollowList('fans')"
+			>
 				<view class="num">{{ userInfo?.fans_count || 0 }}</view>
 				<view class="desc">粉丝</view>
 			</view>
@@ -79,8 +89,8 @@
 			<t-tabs v-model:value="tabIndex" @change="handleTabChange" swipeable>
 				<block v-for="(item, index) in visibleTabs" :key="item.title">
 					<t-tab-panel :label="item.title" :value="index">
-						<view class="content">
-							<q-profile-post-list v-if="index === 0" :postList="item.postList" :loadStatus="loadStatus"></q-profile-post-list>
+						<view class="content" :class="{ dynamics: index === 0 }">
+							<q-profile-post-list v-if="index === 0" :postList="item.postList" :loadStatus="item.status || 'loading'" @retry="getPostsByUserId" />
 							<q-action-list v-else :list="item.postList" :loadStatus="loadStatus" :actionType="item.title" />
 						</view>
 					</t-tab-panel>
@@ -103,6 +113,7 @@ const userInfo = ref(null);
 const loadStatus = ref('loading');
 const isFollowing = ref(false);
 const isMutualFollowing = ref(false);
+const followSubmitting = ref(false);
 const currentUserId = ref(null);
 const isOwnProfile = computed(() => Boolean(
 	userStore.token && userStore.userInfo?.id && currentUserId.value &&
@@ -190,32 +201,25 @@ onShow(() => {
 });
 
 onReachBottom(() => {
-	// 移除原有的onReachBottom逻辑，因为现在使用tabs
+	if (tabIndex.value === 0 && tabList.value[0].status === 'more') getPostsByUserId();
 });
 
 // 获取用户信息
-function getUserInfo() {
-	baseAPI
-		.get('/user/getUserById', {
+async function getUserInfo() {
+	try {
+		const res = await baseAPI.get('/user/getUserById', {
 			user_id: currentUserId.value
-		})
-		.then((res) => {
-			if (res.code === 200) {
-				userInfo.value = res.result;
-			} else {
-				uni.showToast({
-					title: res.message || '获取用户信息失败',
-					icon: 'none'
-				});
-			}
-		})
-		.catch((error) => {
-			console.error('获取用户信息失败:', error);
-			uni.showToast({
-				title: '获取用户信息失败',
-				icon: 'none'
-			});
 		});
+		if (res.code === 200) {
+			userInfo.value = res.result;
+		}
+	} catch (error) {
+		console.error('获取用户信息失败:', error);
+		uni.showToast({
+			title: '获取用户信息失败',
+			icon: 'none'
+		});
+	}
 }
 
 // 页面公共函数
@@ -246,21 +250,24 @@ function handleTabChange({ value: index }) {
 	}
 }
 
-function getPostsByUserId() {
-	loadStatus.value = 'loading';
-	baseAPI
-		.post('post/getListByPage', {
-			page: tabList.value[0].page,
-			queryForm: {
-				user_id: currentUserId.value
-			}
-		})
-		.then((res) => {
-			if (res.code == 200) {
-				tabList.value[0].postList.push(...res.result.list);
-			}
-			loadStatus.value = 'finished';
+async function getPostsByUserId() {
+	const tab = tabList.value[0];
+	if (['loading', 'nomore'].includes(tab.status)) return;
+	tab.status = 'loading';
+	try {
+		const res = await baseAPI.post('post/getListByPage', {
+			page: tab.page, queryForm: { user_id: currentUserId.value }
 		});
+		if (res.code !== 200) {
+			tab.status = 'error';
+			return;
+		}
+		tab.postList.push(...res.result.list);
+		tab.page++;
+		tab.status = res.result.hasMore ? 'more' : 'nomore';
+	} catch {
+		tab.status = 'error';
+	}
 }
 
 function getFavoritesByUserId() {
@@ -304,61 +311,72 @@ function getLikesByUserId() {
 }
 
 // 检查关注状态
-function checkFollowStatus() {
-	baseAPI
-		.get('user/checkFollowStatus', {
+async function checkFollowStatus() {
+	try {
+		const res = await baseAPI.get('user/checkFollowStatus', {
 			follow_user_id: currentUserId.value
-		})
-		.then((res) => {
-			if (res.code === 200) {
-				isFollowing.value = res.result.is_following;
-				isMutualFollowing.value = res.result.is_mutual_following;
-			}
-		})
-		.catch((error) => {
-			console.error('检查关注状态失败:', error);
 		});
+		if (res.code === 200) {
+			isFollowing.value = res.result.is_following;
+			isMutualFollowing.value = res.result.is_mutual_following;
+		}
+	} catch (error) {
+		console.error('检查关注状态失败:', error);
+	}
+}
+
+async function refreshOwnUserInfo() {
+	try {
+		const res = await baseAPI.get('user/getInfo');
+		if (res.code === 200 && res.result) {
+			userStore.setUserInfo(res.result);
+		}
+	} catch (error) {
+		console.error('刷新我的关注数失败:', error);
+	}
+}
+
+function openFollowList(type) {
+	// 其他用户的关注数和粉丝数只展示，不提供关系列表入口。
+	if (!isOwnProfile.value || !currentUserId.value) return;
+	uni.navigateTo({
+		url: `/pages/user/follow-list?user_id=${encodeURIComponent(currentUserId.value)}&type=${type}`
+	});
 }
 
 // 关注/取消关注
-function toggleFollow() {
-	if (!userStore.userInfo) {
-		uni.navigateTo({
-			url: '/pages/login/index'
-		});
+async function toggleFollow() {
+	if (followSubmitting.value) return;
+	if (!userStore.token || !userStore.userInfo) {
+		utils.doLogin();
 		return;
 	}
 
-	const action = isFollowing.value ? 'unfollow' : 'follow';
-	baseAPI
-		.post(`user/${action}`, {
+	const wasFollowing = isFollowing.value;
+	const action = wasFollowing ? 'unfollow' : 'follow';
+	followSubmitting.value = true;
+	try {
+		const res = await baseAPI.post(`user/${action}`, {
 			follow_user_id: currentUserId.value
-		})
-		.then((res) => {
-			if (res.code === 200) {
-				// 重新检查关注状态
-				checkFollowStatus();
-				// 重新获取用户信息以更新粉丝数
-				getUserInfo();
-
-				uni.showToast({
-					title: isFollowing.value ? '关注成功' : '取消关注成功',
-					icon: 'success'
-				});
-			} else {
-				uni.showToast({
-					title: res.message || '操作失败',
-					icon: 'none'
-				});
-			}
-		})
-		.catch((error) => {
-			console.error('关注操作失败:', error);
+		});
+		if (res.code === 200) {
+			isFollowing.value = !wasFollowing;
+			// 同时刷新对方粉丝数、双向关注状态和自己的关注数。
+			await Promise.all([checkFollowStatus(), getUserInfo(), refreshOwnUserInfo()]);
 			uni.showToast({
-				title: '操作失败',
+				title: wasFollowing ? '取消关注成功' : '关注成功',
 				icon: 'none'
 			});
+		}
+	} catch (error) {
+		console.error('关注操作失败:', error);
+		uni.showToast({
+			title: '操作失败',
+			icon: 'none'
 		});
+	} finally {
+		followSubmitting.value = false;
+	}
 }
 
 // 获取关注按钮文本
@@ -374,132 +392,15 @@ function getMutualFollowText() {
 </script>
 
 <style lang="scss" scoped>
-.head-bg {
-	width: 100%;
-	height: 500rpx;
-	position: absolute;
-	overflow: hidden;
-	background-image: linear-gradient(rgba($-color-theme, 0.5), #f5f5f5);
-	z-index: 1;
-
-	&.head-bg-custom {
-		background-image: none;
-		background-color: #e9edf2;
-	}
-}
-
-.head-bg-image {
-	width: 100%;
-	height: 100%;
-	display: block;
-}
-
-.head-bg-mask {
-	position: absolute;
-	left: 0;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(255, 255, 255, 0.12) 36%, rgba(245, 245, 245, 0.88) 76%, #f5f5f5 100%);
-}
+@import './profile-header';
 
 .navbar{
 	--td-navbar-bg-color:transparent;
 }
 
-.page-content {
-	position: relative;
-	z-index: 10;
-	padding-top: calc(var(--status-bar-height) + 120rpx);
-}
-
-.user-info {
-	padding: $base-spacing;
-	display: flex;
-	align-items: center;
-
-	.right-wrap {
-		flex: 1;
-		margin-left: 20rpx;
-
-		.nickname {
-			font-weight: 600;
-		}
-
-		.nickname-row {
-			display: flex;
-			align-items: center;
-			flex-wrap: wrap;
-			gap: 6rpx;
-			margin-bottom: 5rpx;
-		}
-
-		.id {
-			font-size: 20rpx;
-			color: #616161;
-		}
-
-		.intro {
-			margin-top: 8rpx;
-			font-size: 24rpx;
-			color: #616161;
-			line-height: 1.4;
-			word-break: break-word;
-		}
-	}
-}
-
-.user-info-on-bg {
-	margin: 0 $base-spacing;
-	padding: 24rpx;
-	border-radius: $base-radius;
-	background: rgba(255, 255, 255, 0.78);
-}
-
-.user-avatar {
-	flex-shrink: 0;
-}
-
-.level-badge {
-	flex-shrink: 0;
-	padding: 2rpx 10rpx;
-	border: 1rpx solid;
-	border-radius: 999rpx;
-	font-size: 18rpx;
-	font-weight: 600;
-}
-
-.follow-btn-wrap {
-	margin-left: 20rpx;
-}
-
 .followed {
 	background-color: #f0f0f0 !important;
 	color: #666 !important;
-}
-
-.count-wrap {
-	margin-top: 100rpx;
-	display: flex;
-	align-items: center;
-	// background-color: #fff;
-	border-radius: $base-radius;
-	padding: $base-spacing;
-	margin: $base-spacing;
-
-	.count-item {
-		flex: 1;
-		text-align: center;
-
-		.num {
-			font-weight: 600;
-		}
-
-		.desc {
-			font-size: 24rpx;
-			color: #616161;
-		}
-	}
 }
 
 .content-wrap {
@@ -509,7 +410,8 @@ function getMutualFollowText() {
 	.content {
 		min-height: 60vh;
 		padding: 20rpx;
-		background-color: #f5f5f5;
+		background-color: var(--fox-page-bg);
+		&.dynamics { padding: 0; }
 	}
 }
 </style>

@@ -9,7 +9,7 @@
     </div>
 
     <div class="card-wrap animate-on-enter">
-      <DataList ref="dataListRef" api="activityMessage/getListByPage" :columns="columns" @action="handleAction">
+      <DataList ref="dataListRef" api="activityMessage/getListByPage" :columns="columns" @loaded="handleLoaded">
         <template #creator="{ record }">
           <span>{{ record.creator?.real_name || record.creator?.username || '-' }}</span>
         </template>
@@ -18,6 +18,37 @@
         </template>
         <template #summary="{ record }">
           <div class="summary-cell">{{ record.summary || '-' }}</div>
+        </template>
+        <template #actions="{ record }">
+          <div class="action-buttons">
+            <a-button type="link" size="small" @click="handleView(record)">查看</a-button>
+            <a-popconfirm
+              v-if="record.status === 1"
+              title="下架后用户将看不到这条活动消息，确认下架？"
+              ok-text="确认"
+              cancel-text="取消"
+              @confirm="handleOffline(record)"
+            >
+              <a-button type="link" size="small">下架</a-button>
+            </a-popconfirm>
+            <a-popconfirm
+              v-if="record.status === 3"
+              title="上架后用户将重新看到这条活动消息，确认上架？"
+              ok-text="确认"
+              cancel-text="取消"
+              @confirm="handleOnline(record)"
+            >
+              <a-button type="link" size="small">上架</a-button>
+            </a-popconfirm>
+            <a-popconfirm
+              :title="deleteConfirmTitle(record)"
+              ok-text="确认"
+              cancel-text="取消"
+              @confirm="handleDelete(record)"
+            >
+              <a-button type="link" size="small" danger>删除</a-button>
+            </a-popconfirm>
+          </div>
         </template>
       </DataList>
     </div>
@@ -165,7 +196,8 @@ const editorConfig = {
 const statusColorMap = {
   0: 'gold',
   1: 'green',
-  2: 'red'
+  2: 'red',
+  3: 'default'
 }
 
 const formState = reactive({
@@ -193,7 +225,8 @@ const searchFields = [
     options: [
       { label: '待发送', value: 0 },
       { label: '已发送', value: 1 },
-      { label: '发送失败', value: 2 }
+      { label: '发送失败', value: 2 },
+      { label: '已下架', value: 3 }
     ]
   },
   {
@@ -278,11 +311,9 @@ const columns = [
   {
     title: '操作',
     key: 'action',
-    type: 'action',
-    width: 120,
-    options: [
-      { title: '查看', key: 'view' }
-    ]
+    dataIndex: 'actions',
+    slot: true,
+    width: 220
   }
 ]
 
@@ -370,11 +401,7 @@ function handleSubmit() {
   })
 }
 
-function handleAction(action, record) {
-  if (action.key !== 'view') {
-    return
-  }
-
+function handleView(record) {
   baseAPI.get('activityMessage/getDetail', { id: record.id }).then((res) => {
     if (res.code === 200) {
       currentRecord.value = res.result
@@ -383,6 +410,67 @@ function handleAction(action, record) {
       message.error(res.message || '加载详情失败')
     }
   })
+}
+
+function handleOffline(record) {
+  changeOnlineStatus('activityMessage/takeOffline', record)
+}
+
+function handleOnline(record) {
+  changeOnlineStatus('activityMessage/putOnline', record)
+}
+
+function changeOnlineStatus(api, record) {
+  baseAPI.post(api, { id: record.id }).then((res) => {
+    if (res.code === 200) {
+      message.success(res.message || '操作成功')
+      dataListRef.value?.reload()
+    } else {
+      message.error(res.message || '操作失败')
+    }
+  }).catch((error) => {
+    message.error(error?.message || '操作失败')
+  })
+}
+
+function deleteConfirmTitle(record) {
+  if (record.status === 1 || record.status === 3) {
+    return '删除后已投递的用户消息也会移除，确认删除？'
+  }
+  return '确认删除该活动消息？'
+}
+
+function handleDelete(record) {
+  baseAPI.post('activityMessage/deleteActivity', { id: record.id }).then((res) => {
+    if (res.code === 200) {
+      message.success(res.message || '删除成功')
+      dataListRef.value?.refreshData()
+    } else {
+      message.error(res.message || '删除失败')
+    }
+  }).catch((error) => {
+    message.error(error?.message || '删除失败')
+  })
+}
+
+let statusPollTimer = null
+
+function handleLoaded(records) {
+  const hasPending = Array.isArray(records) && records.some((record) => Number(record.status) === 0)
+  if (hasPending && statusPollTimer === null) {
+    statusPollTimer = window.setInterval(() => {
+      dataListRef.value?.reload()
+    }, 2000)
+  } else if (!hasPending) {
+    stopStatusPoll()
+  }
+}
+
+function stopStatusPoll() {
+  if (statusPollTimer !== null) {
+    window.clearInterval(statusPollTimer)
+    statusPollTimer = null
+  }
 }
 
 function handleUserSearch(keyword) {
@@ -455,6 +543,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  stopStatusPoll()
   const editor = editorRef.value
   if (editor) {
     editor.destroy()
@@ -471,6 +560,12 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 .form-grid {

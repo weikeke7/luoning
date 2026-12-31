@@ -3,6 +3,7 @@
 namespace app\api\controller;
 
 use app\model\MessageModel;
+use app\model\ActivityMessageModel;
 use app\service\ActivityMessageService;
 use Respect\Validation\Exceptions\ValidationException;
 use Respect\Validation\Validator as v;
@@ -31,6 +32,9 @@ class ActivityMessage extends BaseApi
 
         if (!$message || !$message->activityMessage) {
             return $this->fail('活动消息不存在');
+        }
+        if ((int) $message->activityMessage->status !== ActivityMessageModel::STATUS_SENT) {
+            return $this->fail('活动消息已下架');
         }
 
         if ((int) ($message->is_read ?? 0) !== 1) {

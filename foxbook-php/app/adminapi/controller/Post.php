@@ -15,7 +15,7 @@ class Post extends BaseAdminApi
 {
     protected $dataModel = PostModel::class;
     protected array $with = ['user.authTagItems', 'poll.options'];
-    protected array $allowSearch = ['title', 'content', 'user_id', 'is_top', 'moderation_status', 'created_at'];
+    protected array $allowSearch = ['title', 'content', 'user_id', 'is_top', 'moderation_status', 'status', 'created_at'];
     protected array $searchConfig = [
         'title' => ['type' => 'like'],
         'content' => ['type' => 'like'],
@@ -80,6 +80,9 @@ class Post extends BaseAdminApi
         if (!$post) {
             return $this->fail('帖子不存在');
         }
+        if ((int) $params['is_top'] === 1 && (int) $post->status !== PostModel::STATUS_ON_SHELF) {
+            return $this->fail('请先上架帖子再置顶');
+        }
 
         $isTop = (int) $params['is_top'];
         $post->update([
@@ -88,6 +91,30 @@ class Post extends BaseAdminApi
         ]);
 
         return $this->success($post->fresh(), $isTop === 1 ? '置顶成功' : '已取消置顶');
+    }
+
+    public function setStatus(Request $request)
+    {
+        try {
+            $params = v::input($request->post(), [
+                'id' => v::stringType()->notEmpty()->setName('帖子ID'),
+                'status' => v::intVal()->in([0, 1])->setName('帖子状态'),
+            ]);
+        } catch (ValidationException $e) {
+            return $this->fail($e->getMessage());
+        }
+
+        $post = PostModel::find($params['id']);
+        if (!$post) {
+            return $this->fail('帖子不存在');
+        }
+
+        try {
+            $result = (new PostService())->setStatus($post, (int) $params['status']);
+            return $this->success($result, (int) $params['status'] === 1 ? '上架成功' : '下架成功');
+        } catch (\Throwable $e) {
+            return $this->fail($e->getMessage());
+        }
     }
 
     public function auditContent(Request $request)

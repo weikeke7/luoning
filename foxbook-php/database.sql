@@ -85,6 +85,13 @@ INSERT INTO `fox_admins_permission` VALUES ('6', '2', 'Permission', '权限管�
 INSERT INTO `fox_admins_permission` VALUES ('7', '2', 'systemRole', '角色管理', NULL, '/system/role', 'system/Role', '{\"title\":\"\\u89d2\\u8272\\u7ba1\\u7406\"}', 0, 1, 1, '2025-07-19 10:13:25', '2025-07-28 19:19:58');
 INSERT INTO `fox_admins_permission` VALUES ('BTT2G9K0Q0S0MZ9J2RCW4AKS6QX0K1R7', '3', 'platformAuthTag', '认证标签', '', '/platform/auth-tag', 'platform/AuthTag', '{\"title\":\"认证标签\"}', 1, 1, 1, '2026-03-17 12:06:23', '2026-03-17 12:06:23');
 INSERT INTO `fox_admins_permission` VALUES ('019626ab-2000-7000-8000-000000000001', '3', 'platformActivityMessage', '活动消息', '', '/platform/activity-message', 'platform/ActivityMessage', '{\"title\":\"活动消息\"}', 2, 1, 1, '2026-04-03 21:30:00', '2026-04-03 21:30:00');
+INSERT INTO `fox_admins_permission` VALUES ('ACTIVITY_API_LIST', 'ACTIVITY_MENU', 'activityMessage:getListByPage', '活动列表', '', '/adminapi/activityMessage/getListByPage', '', '{\"title\":\"活动列表\"}', 0, 1, 2, '2026-12-31 11:50:00', '2026-12-31 11:50:00');
+INSERT INTO `fox_admins_permission` VALUES ('ACTIVITY_API_SAVE', 'ACTIVITY_MENU', 'activityMessage:save', '发送活动', '', '/adminapi/activityMessage/save', '', '{\"title\":\"发送活动\"}', 1, 1, 2, '2026-12-31 11:50:00', '2026-12-31 11:50:00');
+INSERT INTO `fox_admins_permission` VALUES ('ACTIVITY_API_DETAIL', 'ACTIVITY_MENU', 'activityMessage:getDetail', '活动详情', '', '/adminapi/activityMessage/getDetail', '', '{\"title\":\"活动详情\"}', 2, 1, 2, '2026-12-31 11:50:00', '2026-12-31 11:50:00');
+INSERT INTO `fox_admins_permission` VALUES ('ACTIVITY_API_USERS', 'ACTIVITY_MENU', 'activityMessage:searchUsers', '搜索用户', '', '/adminapi/activityMessage/searchUsers', '', '{\"title\":\"搜索用户\"}', 3, 1, 2, '2026-12-31 11:50:00', '2026-12-31 11:50:00');
+INSERT INTO `fox_admins_permission` VALUES ('ACTIVITY_API_DELETE', 'ACTIVITY_MENU', 'activityMessage:deleteActivity', '删除活动', '', '/adminapi/activityMessage/deleteActivity', '', '{\"title\":\"删除活动\"}', 4, 1, 2, '2026-12-31 11:50:00', '2026-12-31 11:50:00');
+INSERT INTO `fox_admins_permission` VALUES ('ACTIVITY_API_OFFLINE', 'ACTIVITY_MENU', 'activityMessage:takeOffline', '下架活动', '', '/adminapi/activityMessage/takeOffline', '', '{\"title\":\"下架活动\"}', 5, 1, 2, '2026-12-31 11:50:00', '2026-12-31 11:50:00');
+INSERT INTO `fox_admins_permission` VALUES ('ACTIVITY_API_ONLINE', 'ACTIVITY_MENU', 'activityMessage:putOnline', '上架活动', '', '/adminapi/activityMessage/putOnline', '', '{\"title\":\"上架活动\"}', 6, 1, 2, '2026-12-31 11:50:00', '2026-12-31 11:50:00');
 INSERT INTO `fox_admins_permission` VALUES ('CQXNE5UK5S9VGCN63MCSW74FLXZCVI29', '2', 'systemUser', '用户管理', NULL, '/system/user', 'system/User', '{\"title\":\"\\u7528\\u6237\\u7ba1\\u7406\"}', 0, 1, 1, '2025-07-20 14:03:24', '2025-07-28 19:20:02');
 INSERT INTO `fox_admins_permission` VALUES ('F748BF4FVBYM3MBN1YZFFLXXX3A5JZ8M', '4', 'content:category', '类目管理', '', '/content/category', 'content/Category', '{\"title\":\"\\u5708\\u5b50\\u7c7b\\u76ee\"}', 0, 1, 1, '2025-08-23 15:40:30', '2025-08-23 15:40:30');
 INSERT INTO `fox_admins_permission` VALUES ('FWNVT1KRAKWN5ABUZZVA7KX8BFUTY8SG', '3', 'platformBanner', '广告管理', '', '/platform/banner', 'platform/Banner', '{\"title\":\"\\u5e7f\\u544a\\u7ba1\\u7406\"}', 0, 1, 1, '2025-08-29 09:18:21', '2025-08-29 12:25:15');
@@ -159,6 +166,7 @@ CREATE TABLE `fox_agreement`  (
 -- Records of fox_agreement
 -- ----------------------------
 INSERT INTO `fox_agreement` VALUES ('1', '《洛宁本地通社区》用户协议', '<h3 style=\"line-height: 1.5;\">《洛宁本地通社区》用户协议</h3><p style=\"line-height: 1.5;\"><br></p><h4 style=\"line-height: 1.5;\">一、协议总则</h4><ol><li style=\"line-height: 1.5;\"><strong>协议效力</strong>：本《洛宁本地通社区》用户协议（以下简称 “本协议”）是用户（以下简称 “您”）与《洛宁本地通社区》运营方（以下简称 “我们”）之间就使用《洛宁本地通社区》APP（以下简称 “本 APP”）相关服务所订立的有效合约。您下载、安装、注册、登录或使用本 APP 相关服务，即表示您已充分阅读、理解并接受本协议全部条款，包括我们后续发布的修改版本。若您不同意本协议任何内容，应立即停止使用本 APP 及相关服务。</li><li style=\"line-height: 1.5;\"><strong>服务范围</strong>：本 APP 提供的服务包括但不限于社区内容浏览、发布、互动（点赞、评论、分享等）、用户交流、信息查询等，具体服务内容以本 APP 实际提供为准。我们有权根据业务发展调整服务范围，无需单独通知您，但重大调整将通过 APP 公告等方式告知。</li><li style=\"line-height: 1.5;\"><strong>适用对象</strong>：本协议适用于所有使用本 APP 服务的用户，包括注册用户及未注册仅浏览内容的用户。未注册用户使用本 APP 部分服务时，应遵守本协议及相关规则；注册用户还应遵守账户注册及使用相关的专项约定。</li></ol><h4 style=\"line-height: 1.5;\">二、账户注册与使用</h4><ol><li style=\"line-height: 1.5;\"><strong>注册条件</strong>：您确认，在注册成为本 APP 用户时，您已年满 16 周岁，具备完全民事行为能力；若您未满 16 周岁，应在法定监护人陪同下阅读本协议并获得其书面同意后，方可注册使用。您应提供真实、准确、完整的注册信息（包括但不限于手机号码、昵称等），并及时更新，确保信息有效性。</li><li style=\"line-height: 1.5;\"><strong>账户所有权</strong>：您注册成功后，将获得唯一的账户及密码控制权。该账户所有权归我们所有，您仅享有在本协议约定范围内的使用权，不得转让、出租、出借或赠与他人。</li><li style=\"line-height: 1.5;\"><strong>账户安全</strong>：您应妥善保管账户信息及密码，对账户下的所有操作行为承担法律责任。若发现账户被盗用、异常登录等情况，应立即通知我们，并配合提供相关证明材料。我们将在合理范围内采取措施保护您的账户安全，但不承担因您自身保管不善导致的损失。</li><li style=\"line-height: 1.5;\"><strong>账户注销</strong>：您可根据本 APP 规定的流程申请注销账户。账户注销后，您将无法再使用该账户登录本 APP，相关账户信息、数据（包括但不限于发布的内容、互动记录等）将按照本协议及隐私政策的约定进行处理，且注销后不可恢复。</li></ol><h4 style=\"line-height: 1.5;\">三、用户行为规范</h4><ol><li style=\"line-height: 1.5;\"><strong>合法使用</strong>：您在使用本 APP 服务时，应遵守中华人民共和国法律法规及相关政策，不得利用本 APP 从事任何违法违规活动，包括但不限于：</li><li style=\"line-height: 1.5;\">（1）发布、传播含有危害国家安全、破坏民族团结、宣扬恐怖主义、极端主义、淫秽色情、暴力、赌博、诽谤、侮辱他人等违法违规或违背公序良俗的内容；</li><li style=\"line-height: 1.5;\">（2）侵犯他人知识产权、肖像权、名誉权、隐私权等合法权益；</li><li style=\"line-height: 1.5;\">（3）恶意注册账户、批量发布垃圾信息、刷屏、恶意评论、干扰他人正常使用或破坏本 APP 运营秩序；</li><li style=\"line-height: 1.5;\">（4）利用本 APP 传播病毒、木马等恶意程序，或进行网络攻击、数据窃取等行为；</li><li style=\"line-height: 1.5;\">（5）其他违反法律法规或本协议约定的行为。</li><li style=\"line-height: 1.5;\"><strong>内容责任</strong>：您对在本 APP 上发布的内容（包括但不限于帖子、评论、图片、视频等）享有知识产权，但授予我们全球范围内、免费、非独占的使用权，包括但不限于存储、展示、传播、推广等，且我们有权根据运营需要对内容进行合理编辑、修改。您保证所发布的内容合法、真实、有效，不侵犯任何第三方合法权益，否则应承担由此导致的一切法律责任，给我们造成损失的，应予以赔偿。</li><li style=\"line-height: 1.5;\"><strong>尊重他人</strong>：您应尊重其他用户的合法权益，不得恶意攻击、辱骂、骚扰他人，不得泄露他人隐私信息，不得组织或参与任何形式的网络暴力行为。</li></ol><h4 style=\"line-height: 1.5;\">四、服务条款</h4><ol><li style=\"line-height: 1.5;\"><strong>服务提供</strong>：我们将尽力为您提供稳定、安全的服务，但不保证服务无中断、无错误，因技术故障、网络拥堵、不可抗力等原因导致服务暂时无法使用的，我们不承担违约责任，但将及时采取措施恢复服务。</li><li style=\"line-height: 1.5;\"><strong>服务变更与终止</strong>：我们有权根据业务发展、法律法规变更等情况，调整、暂停或终止部分或全部服务，无需提前通知您，但重大调整将通过 APP 公告等方式告知。若您不同意服务变更，可申请注销账户；服务终止后，我们将停止提供相关服务，并按照本协议约定处理用户数据。</li><li style=\"line-height: 1.5;\"><strong>广告与推广</strong>：我们有权在本 APP 内展示广告、推广信息等，您同意接收此类内容，但我们将尽力保证广告内容的合法性和适当性，若您认为广告内容涉嫌违法违规，可向我们举报。</li></ol><h4 style=\"line-height: 1.5;\">五、知识产权</h4><ol><li style=\"line-height: 1.5;\">本 APP 的所有知识产权（包括但不限于软件著作权、商标权、专利权、版式设计、内容版权等）均归我们所有，未经我们书面许可，您不得擅自复制、修改、传播、转让或使用，否则应承担侵权责任。</li><li style=\"line-height: 1.5;\">您在本 APP 上发布的内容，知识产权归您所有，但您授予我们的使用权应符合本协议第三条第二款的约定。任何第三方如需使用您发布的内容，应获得您的书面许可，否则应承担侵权责任。</li></ol><h4 style=\"line-height: 1.5;\">六、免责声明</h4><ol><li style=\"line-height: 1.5;\">您确认，本 APP 提供的部分内容来自第三方用户发布，我们仅进行形式审核，不对内容的真实性、准确性、合法性承担保证责任。您因依赖此类内容而遭受的损失，我们不承担赔偿责任，但有权在发现违规内容后进行删除、屏蔽等处理。</li><li style=\"line-height: 1.5;\">因不可抗力、网络攻击、技术故障、第三方服务中断等非我们原因导致您无法使用本 APP 服务或遭受损失的，我们不承担违约责任。</li><li style=\"line-height: 1.5;\">您因违反本协议约定或法律法规规定导致自身损失的，由您自行承担，给我们或第三方造成损失的，您应予以赔偿。</li><li style=\"line-height: 1.5;\"></li></ol><h4 style=\"line-height: 1.5;\">七、协议的修改与更新</h4><ol><li style=\"line-height: 1.5;\">我们有权根据法律法规变更、业务发展需要等情况，对本协议进行修改和更新。修改后的协议将通过本 APP 公告、弹窗等方式告知您，您可在本 APP 相关页面查阅最新版本。</li><li style=\"line-height: 1.5;\">若您在协议修改后继续使用本 APP 服务，即表示您已接受修改后的协议；若您不同意修改后的协议，应立即停止使用本 APP 及相关服务。</li></ol><h4 style=\"line-height: 1.5;\">八、争议解决</h4><ol><li style=\"line-height: 1.5;\">本协议的订立、履行、解释及争议解决均适用中华人民共和国法律法规。</li><li style=\"line-height: 1.5;\">您与我们之间因本协议产生的任何争议，应首先通过友好协商解决；协商不成的，任何一方均有权向我们所在地有管辖权的人民法院提起诉讼。</li></ol><h4 style=\"line-height: 1.5;\">九、其他</h4><ol><li style=\"line-height: 1.5;\">本协议自您首次使用本 APP 服务之日起生效。</li><li style=\"line-height: 1.5;\">本协议未尽事宜，可参照本 APP 发布的相关规则、公告等，相关规则、公告与本协议具有同等法律效力。</li><li style=\"line-height: 1.5;\">若您对本协议有任何疑问，可通过本 APP 内的客服渠道与我们联系。</li></ol>', '2025-11-17 12:22:27', '2025-11-17 11:21:21');
+INSERT INTO `fox_agreement` VALUES ('2', '《洛宁本地通社区》隐私政策', '<h3 style="line-height: 1.5;">《洛宁本地通社区》隐私政策</h3><p style="line-height: 1.5;">我们重视您的个人信息和隐私保护。本政策说明您使用本平台时，我们如何收集、使用、存储和保护您的信息，以及您享有的相关权利。</p><h4 style="line-height: 1.5;">一、我们收集的信息</h4><ol><li style="line-height: 1.5;"><strong>账号信息</strong>：您使用邮箱注册、登录时，我们会收集用户名、邮箱地址及密码。密码仅以加密摘要形式保存，我们不会保存您的明文密码。您使用微信授权登录时，我们会收集微信提供的 openid、unionid（如有）及登录状态。</li><li style="line-height: 1.5;"><strong>个人资料</strong>：您主动设置的头像、昵称等资料，用于在社区中展示您的账号身份。</li><li style="line-height: 1.5;"><strong>发布与互动信息</strong>：您发布的帖子、评论、闲置、顺风车、招聘、留言、报名及上传的图片等内容，以及点赞、收藏、关注、消息等互动记录，用于提供对应功能和维护社区秩序。</li><li style="line-height: 1.5;"><strong>设备与日志信息</strong>：为保障账号和平台安全，我们可能记录 IP 地址、设备类型、操作系统、浏览器或小程序版本、网络状态、访问时间、登录日志和操作记录。</li></ol><h4 style="line-height: 1.5;">二、我们如何使用信息</h4><ol><li style="line-height: 1.5;">提供账号注册、登录、个人主页和社区内容服务；</li><li style="line-height: 1.5;">完成内容发布、留言、报名、消息通知和互动功能；</li><li style="line-height: 1.5;">进行内容审核、风险识别、安全防护和故障排查，防止违法违规或侵害他人权益的行为；</li><li style="line-height: 1.5;">在法律法规允许的范围内，改进产品功能和服务体验。</li></ol><h4 style="line-height: 1.5;">三、设备权限调用</h4><ol><li style="line-height: 1.5;">当您主动上传头像、帖子图片等内容时，经您授权，我们会访问相机或相册，仅用于获取您选择上传的图片。</li><li style="line-height: 1.5;">您可以拒绝相关权限，拒绝后仅影响对应上传功能，不影响其他功能的使用。</li><li style="line-height: 1.5;">我们不会在未取得授权的情况下，收集您的通讯录、精准位置等与当前功能无关的信息。</li></ol><h4 style="line-height: 1.5;">四、存储与保护</h4><ol><li style="line-height: 1.5;">我们在实现服务所必需的期限内保存您的个人信息；法律法规另有保存期限规定的，从其规定。</li><li style="line-height: 1.5;">我们采取访问控制、密码加密存储、操作日志等安全措施，降低信息被未经授权访问、泄露或篡改的风险。</li><li style="line-height: 1.5;">如发生个人信息安全事件，我们将及时采取处置措施，并按法律要求告知您。</li></ol><h4 style="line-height: 1.5;">五、共享、委托处理与公开披露</h4><ol><li style="line-height: 1.5;">我们不会出售您的个人信息。</li><li style="line-height: 1.5;">为实现登录、图片存储和邮件发送等功能，我们可能使用微信小程序登录服务、云对象存储服务和邮件推送服务。相关服务方仅在提供服务所需范围内处理信息。</li><li style="line-height: 1.5;">除取得您的同意或法律法规另有规定外，我们不会向无关第三方提供您的个人信息。您主动公开发布的内容可在平台内展示。</li></ol><h4 style="line-height: 1.5;">六、您的权利</h4><ol><li style="line-height: 1.5;">您可以在个人中心查阅、更正您的账号和资料信息，也可以管理您发布的内容和互动记录。</li><li style="line-height: 1.5;">您可以申请删除个人信息或注销账号，我们将在核验身份后，在不违反法律法规规定的前提下及时处理。</li><li style="line-height: 1.5;">您可以撤回微信授权或关闭设备权限；撤回不影响撤回前基于授权已进行的处理。</li><li style="line-height: 1.5;">如对本政策有疑问或需要行使上述权利，可通过平台内公布的客服或运营方联系方式与我们联系。</li></ol><h4 style="line-height: 1.5;">七、未成年人保护</h4><p style="line-height: 1.5;">未成年人应在监护人陪同下阅读本政策，并在取得监护人同意后使用相关服务。我们不会主动收集未成年人的个人信息；如监护人发现未成年人未经同意提供了信息，可联系我们处理。</p><h4 style="line-height: 1.5;">八、政策更新</h4><p style="line-height: 1.5;">当服务或信息处理规则发生重要变化时，我们会通过平台公告或页面提示等方式更新本政策。更新后继续使用服务，即表示您已阅读并理解更新后的政策；如您不同意，可停止使用相关服务。具体信息处理规则与本政策不一致的，以本政策为准。</p>', '2026-12-31 14:02:00', '2026-12-31 14:02:00');
 
 -- ----------------------------
 -- Table structure for fox_auth_tag
@@ -230,6 +238,7 @@ CREATE TABLE `fox_comments`  (
   `content` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `like_count` int(11) NULL DEFAULT 0 COMMENT '点赞数量',
   `reply_count` int(11) NULL DEFAULT 0 COMMENT '回复数量',
+  `status` tinyint(4) NOT NULL DEFAULT 1 COMMENT '上架状态：1上架 0下架',
   `updated_at` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -251,7 +260,7 @@ CREATE TABLE `fox_discuss`  (
   `user_id` char(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '发起人ID',
   `title` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '选填',
-  `media` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `media` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '媒体 object key JSON',
   `media_tags` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '图片标签映射 JSON（图片 object key → 标签数组）',
   `view_count` int(11) NULL DEFAULT 0 COMMENT '浏览量',
   `post_count` int(11) NULL DEFAULT 0,
@@ -380,7 +389,7 @@ CREATE TABLE `fox_activity_message`  (
   `content` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '富文本内容',
   `target_type` tinyint(1) NOT NULL COMMENT '1 全部用户，2 指定用户',
   `target_user_ids` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '指定用户ID JSON',
-  `status` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0 待发送，1 已发送，2 发送失败',
+  `status` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0 待发送，1 已发送，2 发送失败，3 已下架',
   `recipient_count` int(11) NOT NULL DEFAULT 0 COMMENT '接收人数',
   `failed_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '失败原因',
   `created_by` char(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '创建管理员ID',
@@ -496,6 +505,7 @@ CREATE TABLE `fox_post`  (
   `created_at` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `is_top` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否置顶',
   `top_at` datetime NULL DEFAULT NULL COMMENT '置顶时间',
+  `status` tinyint(4) NOT NULL DEFAULT 1 COMMENT '上架状态：1上架 0下架',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
 
@@ -667241,6 +667251,9 @@ VALUES
   ('MOD_DISCUSS_LIST','MOD_DISCUSS_MENU','discuss:getListByPage','话题列表','','/adminapi/discuss/getListByPage','', '{"title":"话题列表"}',0,1,2,NOW(),NOW()),
   ('MOD_DISCUSS_DETAIL','MOD_DISCUSS_MENU','discuss:getDiscussDetail','话题详情','','/adminapi/discuss/getDiscussDetail','', '{"title":"话题详情"}',0,1,2,NOW(),NOW()),
   ('MOD_DISCUSS_AUDIT','MOD_DISCUSS_MENU','discuss:auditContent','审核话题','','/adminapi/discuss/auditContent','', '{"title":"审核话题"}',0,1,2,NOW(),NOW()),
+  ('MOD_DISCUSS_SAVE','MOD_DISCUSS_MENU','discuss:save','新增编辑话题','','/adminapi/discuss/save','', '{"title":"新增编辑话题"}',0,1,2,NOW(),NOW()),
+  ('MOD_DISCUSS_DELETE','MOD_DISCUSS_MENU','discuss:deleteDiscuss','删除话题','','/adminapi/discuss/deleteDiscuss','', '{"title":"删除话题"}',0,1,2,NOW(),NOW()),
+  ('MOD_DISCUSS_USERS','MOD_DISCUSS_MENU','discuss:searchUsers','选择话题作者','','/adminapi/discuss/searchUsers','', '{"title":"选择话题作者"}',0,1,2,NOW(),NOW()),
   ('MOD_POST_AUDIT','RI78513FWRIQDQSTO4ZZBNY1OLHJ27IA','post:auditContent','审核帖子','','/adminapi/post/auditContent','', '{"title":"审核帖子"}',0,1,2,NOW(),NOW()),
   ('MOD_COMMENT_AUDIT','5UHLRGTFU0NMTE0QFSQX57YK6RUQ8YPW','comment:auditContent','审核评论','','/adminapi/comment/auditContent','', '{"title":"审核评论"}',0,1,2,NOW(),NOW()),
   ('MOD_JOB_AUDIT','JOB_MENU_ITEM','jobItem:auditContent','审核招聘','','/adminapi/jobItem/auditContent','', '{"title":"审核招聘"}',0,1,2,NOW(),NOW()),
@@ -667284,3 +667297,53 @@ WHERE `moderation_version` IS NULL AND `status` = 60 AND `moderation_status` = 1
 UPDATE `fox_job`
 SET `moderation_status` = 3, `moderation_reason` = COALESCE(NULLIF(`reject_reason`, ''), '历史人工审核已驳回')
 WHERE `moderation_version` IS NULL AND `status` = 60 AND `moderation_status` = 1;
+
+-- upgrade_discuss_admin_crud.sql
+-- 管理端话题支持多图 object key；旧字段 255 字符不足。修改字段类型不丢现有话题数据。
+ALTER TABLE `fox_discuss`
+MODIFY COLUMN `media` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '媒体 object key JSON';
+
+-- upgrade_content_shelf_status.sql
+-- 帖子和评论独立的上/下架状态；可重复执行，历史数据默认上架，不改变审核结果。
+SET @post_status_exists := (
+  SELECT COUNT(*) FROM information_schema.columns
+  WHERE table_schema = DATABASE() AND table_name = 'fox_post' AND column_name = 'status'
+);
+SET @post_status_sql := IF(@post_status_exists = 0,
+  'ALTER TABLE `fox_post` ADD COLUMN `status` tinyint(4) NOT NULL DEFAULT 1 COMMENT ''上架状态：1上架 0下架''',
+  'SELECT 1');
+PREPARE post_status_stmt FROM @post_status_sql;
+EXECUTE post_status_stmt;
+DEALLOCATE PREPARE post_status_stmt;
+SET @comment_status_exists := (
+  SELECT COUNT(*) FROM information_schema.columns
+  WHERE table_schema = DATABASE() AND table_name = 'fox_comments' AND column_name = 'status'
+);
+SET @comment_status_sql := IF(@comment_status_exists = 0,
+  'ALTER TABLE `fox_comments` ADD COLUMN `status` tinyint(4) NOT NULL DEFAULT 1 COMMENT ''上架状态：1上架 0下架''',
+  'SELECT 1');
+PREPARE comment_status_stmt FROM @comment_status_sql;
+EXECUTE comment_status_stmt;
+DEALLOCATE PREPARE comment_status_stmt;
+
+-- 上下架接口权限；继承已拥有对应审核接口的角色，不扩大既有角色范围。
+INSERT INTO fox_admins_permission
+  (id,parent_id,name,title,icon,path,component,meta,sort,status,type,created_at,updated_at)
+VALUES
+  ('MOD_POST_STATUS','RI78513FWRIQDQSTO4ZZBNY1OLHJ27IA','post:setStatus','帖子上下架','','/adminapi/post/setStatus','', '{"title":"帖子上下架"}',0,1,2,NOW(),NOW()),
+  ('MOD_COMMENT_STATUS','5UHLRGTFU0NMTE0QFSQX57YK6RUQ8YPW','comment:updateCommentStatus','评论上下架','','/adminapi/comment/updateCommentStatus','', '{"title":"评论上下架"}',0,1,2,NOW(),NOW())
+ON DUPLICATE KEY UPDATE
+  parent_id=VALUES(parent_id), name=VALUES(name), title=VALUES(title), icon=VALUES(icon),
+  path=VALUES(path), component=VALUES(component), meta=VALUES(meta), sort=VALUES(sort),
+  status=VALUES(status), type=VALUES(type), updated_at=NOW();
+
+INSERT IGNORE INTO `fox_admins_role_permission` (`id`,`role_id`,`menu_id`,`created_at`,`updated_at`)
+SELECT UUID(), rp.`role_id`, 'MOD_POST_STATUS', NOW(), NOW()
+FROM `fox_admins_role_permission` rp
+WHERE rp.`menu_id` = 'MOD_POST_AUDIT'
+GROUP BY rp.`role_id`;
+INSERT IGNORE INTO `fox_admins_role_permission` (`id`,`role_id`,`menu_id`,`created_at`,`updated_at`)
+SELECT UUID(), rp.`role_id`, 'MOD_COMMENT_STATUS', NOW(), NOW()
+FROM `fox_admins_role_permission` rp
+WHERE rp.`menu_id` = 'MOD_COMMENT_AUDIT'
+GROUP BY rp.`role_id`;

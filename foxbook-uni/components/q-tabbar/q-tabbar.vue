@@ -1,11 +1,12 @@
 <template>
-	<view style="height: 200rpx;"></view>
+	<view style="height: calc(60px + env(safe-area-inset-bottom));"></view>
 	<view class="tab-bar">
 		<view v-for="(item, index) in tabbarStore.tabList" :key="index" class="tab-bar-item"
 			:class="{ 'tab-active': props.selected === index, 'tab-bar-item--publish': item.isPublish }" @tap="switchTab(index)">
 			<t-badge :count="item.msgCount" :max-count="99" :offset="[-5, -5]">
 				<view class="tab-bar-item__inner">
-					<image v-if="item.isPublish" class="tab-bar-icon" src="/static/add.png" />
+					<view v-if="item.isPublish" class="publish-icon"><t-icon name="add" size="44rpx" /></view>
+					<t-icon v-else :name="icons[index]" size="42rpx" />
 					<view class="tab-bar-text" :class="{ active: props.selected === index }">
 						{{ item.text }}
 					</view>
@@ -29,6 +30,7 @@ const props = defineProps({
 
 // 获取store实例
 const tabbarStore = useTabbarStore();
+const icons = ['compass', 'view-module', 'add', 'chat', 'user'];
 
 onShow(() => {
 	tabbarStore.getMessageStats();
@@ -63,71 +65,22 @@ const switchTab = (index) => {
 	padding-right: 20rpx;
 	padding-bottom: env(safe-area-inset-bottom);
 	z-index: 9999;
-	border-radius: 20rpx 20rpx 0 0;
-	box-shadow: 0 -4rpx 10rpx rgba(0, 0, 0, 0.1);
+	box-shadow: 0 -2rpx 14rpx rgba(14, 44, 34, .05);
 }
-
-.tab-bar-item {
-	position: relative;
-	flex: 1;
-	text-align: center;
+.tab-bar-item, .tab-bar-item__inner, .publish-icon {
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	padding: 20rpx 0;
-	border-radius: 12px;
-	margin: 8px 4px;
 }
-
-.tab-bar-item.tab-active {
-	background-color: var(--fox-color-brand-light);
-}
-
-.tab-bar-item--publish {
-	margin: 4px 4px;
-	padding: 0;
-}
-
-.tab-bar-item__inner {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-}
-
-.tab-bar-normal {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-}
-
-.tab-bar-icon {
-	width: 80rpx;
-	height: 80rpx;
-	display: block;
-}
-
-.tab-bar-item--publish .tab-bar-icon {
-	width: 66rpx;
-	height: 66rpx;
-}
-
-.tab-bar-item--publish .tab-bar-text {
-	font-size: 20rpx;
-	line-height: 1.15;
-}
-
-.tab-bar-text {
-	color: #616161;
-	font-size: 28rpx;
-	line-height: 1.2;
-	font-weight: 500;
-	transition: color 0.3s ease;
-}
-
-.tab-bar-text.active {
-	color: var(--fox-color-brand-text);
-	font-weight: 600;
+.tab-bar-item { flex: 1; color: #666e75; }
+.tab-bar-item__inner { flex-direction: column; gap: 4rpx; }
+.tab-bar-text { font-size: 22rpx; line-height: 1.2; }
+.tab-active, .tab-bar-item--publish { color: var(--fox-color-brand-text); font-weight: 600; }
+.publish-icon {
+	width: 88rpx;
+	height: 54rpx;
+	border-radius: 22rpx;
+	background: var(--fox-color-brand);
+	color: var(--fox-color-on-brand);
 }
 </style>

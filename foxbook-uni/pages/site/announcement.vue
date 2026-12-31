@@ -15,12 +15,8 @@
 			</view>
 		</view>
 
-		<view v-else class="announcement-empty">
-			<view class="announcement-empty__icon">📢</view>
-			<view class="announcement-empty__text">暂无公告内容</view>
-		</view>
+		<q-empty v-else emoji="📢" description="暂无公告内容" />
 
-		<view class="announcement-footer">感谢你的关注与支持</view>
 	</view>
 </template>
 

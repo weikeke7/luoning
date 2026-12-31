@@ -30,7 +30,8 @@ class CommentService
 
         $comment = Db::transaction(function () use ($userId, $postId, $content, $parentId, $targetUserId, $moderation, $plan) {
             $post = PostModel::where('id', $postId)->lockForUpdate()->first();
-            if (!$post || (int) $post->moderation_status !== 1) {
+            if (!$post || (int) $post->moderation_status !== 1
+                || (int) $post->status !== PostModel::STATUS_ON_SHELF) {
                 throw new RuntimeException('帖子不存在或尚未通过审核');
             }
 
@@ -44,11 +45,14 @@ class CommentService
 
                 $rootId = (string) ($snapshot->root_id !== '0' ? $snapshot->root_id : $snapshot->id);
                 $rootComment = CommentsModel::where('id', $rootId)->lockForUpdate()->first();
-                if (!$rootComment || (int) $rootComment->moderation_status !== 1 || (string) $rootComment->post_id !== $postId) {
+                if (!$rootComment || (int) $rootComment->moderation_status !== 1
+                    || (int) $rootComment->status !== CommentsModel::STATUS_ON_SHELF
+                    || (string) $rootComment->post_id !== $postId) {
                     throw new RuntimeException('根评论不存在或尚未通过审核');
                 }
                 $parentComment = CommentsModel::where('id', $parentId)->lockForUpdate()->first();
                 if (!$parentComment || (int) $parentComment->moderation_status !== 1
+                    || (int) $parentComment->status !== CommentsModel::STATUS_ON_SHELF
                     || !$this->sameCommentPosition($snapshot, $parentComment)) {
                     throw new RuntimeException('父评论已变化，请刷新后重试');
                 }
@@ -72,6 +76,7 @@ class CommentService
                 'like_count' => 0,
                 'reply_count' => 0,
                 'moderation_status' => 0,
+                'status' => CommentsModel::STATUS_ON_SHELF,
             ]));
 
             return $comment;
@@ -89,12 +94,18 @@ class CommentService
         }
         return Db::transaction(function () use ($userId, $commentId, $snapshot) {
             $post = PostModel::where('id', $snapshot->post_id)->lockForUpdate()->first();
-            if (!$post || (int) $post->moderation_status !== 1) {
+            if (!$post || (int) $post->moderation_status !== 1
+                || (int) $post->status !== PostModel::STATUS_ON_SHELF) {
                 return ['comment' => null, 'active' => false];
             }
             $rootId = (string) $snapshot->root_id;
+            $root = null;
             if ($rootId !== '0') {
-                CommentsModel::where('id', $rootId)->lockForUpdate()->first();
+                $root = CommentsModel::where('id', $rootId)->lockForUpdate()->first();
+                if (!$root || (int) $root->moderation_status !== 1
+                    || (int) $root->status !== CommentsModel::STATUS_ON_SHELF) {
+                    return ['comment' => null, 'active' => false];
+                }
             }
             $parentId = (string) $snapshot->parent_id;
             if ($parentId !== '0' && $parentId !== $rootId) {
@@ -102,6 +113,7 @@ class CommentService
             }
             $comment = CommentsModel::where('id', $commentId)->lockForUpdate()->first();
             if (!$comment || (int) $comment->moderation_status !== 1
+                || (int) $comment->status !== CommentsModel::STATUS_ON_SHELF
                 || !$this->sameCommentPosition($snapshot, $comment)) {
                 return ['comment' => null, 'active' => false];
             }
@@ -140,7 +152,8 @@ class CommentService
     {
         $paginate = CommentsModel::with(['user', 'to_user'])
             ->where('moderation_status', 1)
-            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1))
+            ->where('status', CommentsModel::STATUS_ON_SHELF)
+            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->where('post_id', $postId)
             ->where('parent_id', '0')
             ->orderBy('created_at', 'desc')
@@ -155,8 +168,9 @@ class CommentService
     {
         $query = CommentsModel::with(['user', 'to_user'])
             ->where('moderation_status', 1)
-            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1))
-            ->whereHas('root', fn ($query) => $query->where('moderation_status', 1))
+            ->where('status', CommentsModel::STATUS_ON_SHELF)
+            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
+            ->whereHas('root', fn ($query) => $query->where('moderation_status', 1)->where('status', CommentsModel::STATUS_ON_SHELF))
             ->where('root_id', $rootId)
             ->orderBy('created_at', 'desc');
 
@@ -176,7 +190,8 @@ class CommentService
     {
         $roots = CommentsModel::with(['user', 'to_user'])
             ->where('moderation_status', 1)
-            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1))
+            ->where('status', CommentsModel::STATUS_ON_SHELF)
+            ->whereHas('post', fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF))
             ->where('post_id', $postId)
             ->where('parent_id', '0')
             ->orderBy('created_at', 'desc')
@@ -191,6 +206,7 @@ class CommentService
         if (!empty($rootIds)) {
             $replies = CommentsModel::with(['user', 'to_user'])
                 ->where('moderation_status', 1)
+                ->where('status', CommentsModel::STATUS_ON_SHELF)
                 ->whereIn('root_id', $rootIds)
                 ->orderByDesc('like_count')
                 ->orderBy('created_at', 'asc')
@@ -285,55 +301,95 @@ class CommentService
             }
 
             $allIds = array_keys($commentMap);
-            $countByPost = [];
-            $replyCountByRoot = [];
-
-            foreach ($commentMap as $comment) {
-                if ((int) $comment->moderation_status !== 1) {
-                    continue;
-                }
-                $postId = (string) $comment->post_id;
-                $rootId = (string) $comment->root_id;
-
-                $countByPost[$postId] = (int) ($countByPost[$postId] ?? 0) + 1;
-
-                if ($rootId !== '0' && !isset($commentMap[$rootId])) {
-                    $replyCountByRoot[$rootId] = (int) ($replyCountByRoot[$rootId] ?? 0) + 1;
-                }
-            }
 
             (new UserExperienceService())->revokeBusinessRewards('comment', $allIds);
             CommentLikesModel::whereIn('comment_id', $allIds)->delete();
             CommentsModel::whereIn('id', $allIds)->delete();
 
-            foreach ($countByPost as $postId => $count) {
-                $post = $posts[$postId] ?? null;
-                if (!$post) {
-                    continue;
-                }
-
-                $decrement = min($count, max((int) $post->comment_count, 0));
-                if ($decrement > 0) {
-                    $post->decrement('comment_count', $decrement);
-                }
-            }
-
-            if (!empty($replyCountByRoot)) {
-                foreach ($replyCountByRoot as $rootId => $count) {
-                    $rootComment = $allComments[$rootId] ?? null;
-                    if (!$rootComment) {
-                        continue;
-                    }
-
-                    $decrement = min($count, max((int) $rootComment->reply_count, 0));
-                    if ($decrement > 0) {
-                        $rootComment->decrement('reply_count', $decrement);
-                    }
-                }
+            foreach ($posts as $post) {
+                $this->syncCommentCounters($post);
             }
 
             return count($allIds);
         });
+    }
+
+    /**
+     * 评论或根评论下架都会改变公开数量；按当前有效评论重算，避免重复下架/恢复累积误差。
+     */
+    public function setStatus(string $commentId, int $status): ?CommentsModel
+    {
+        if (!in_array($status, [CommentsModel::STATUS_OFF_SHELF, CommentsModel::STATUS_ON_SHELF], true)) {
+            throw new RuntimeException('评论状态无效');
+        }
+
+        return Db::transaction(function () use ($commentId, $status) {
+            $snapshot = CommentsModel::find($commentId);
+            if (!$snapshot) {
+                return null;
+            }
+            $post = PostModel::where('id', $snapshot->post_id)->lockForUpdate()->first();
+            if (!$post) {
+                return null;
+            }
+            foreach (['root_id', 'parent_id'] as $field) {
+                $ancestorId = (string) $snapshot->{$field};
+                if ($ancestorId !== '' && $ancestorId !== '0' && $ancestorId !== $commentId) {
+                    CommentsModel::where('id', $ancestorId)->lockForUpdate()->first();
+                }
+            }
+            $comment = CommentsModel::where('id', $commentId)->lockForUpdate()->first();
+            if (!$comment || !$this->sameCommentPosition($snapshot, $comment)) {
+                return null;
+            }
+            if ((int) $comment->status !== $status) {
+                $comment->status = $status;
+                $comment->save();
+                $this->syncCommentCounters($post);
+            }
+
+            return $comment->refresh()->load(['user', 'to_user', 'post']);
+        });
+    }
+
+    /**
+     * 公开评论需要自身和所属根评论均通过审核且上架；调用方必须持有 post 行锁。
+     */
+    private function syncCommentCounters(PostModel $post): void
+    {
+        $comments = CommentsModel::where('post_id', $post->id)->orderBy('id')->get()->keyBy('id');
+        $isOwnVisible = static fn (CommentsModel $comment): bool =>
+            (int) $comment->moderation_status === 1 && (int) $comment->status === CommentsModel::STATUS_ON_SHELF;
+        $commentCount = 0;
+        $replyCountByRoot = [];
+        foreach ($comments as $comment) {
+            if (!$isOwnVisible($comment)) {
+                continue;
+            }
+            $rootId = (string) $comment->root_id;
+            if ($rootId !== '0' && $rootId !== '') {
+                $root = $comments[$rootId] ?? null;
+                if (!$root || !$isOwnVisible($root)) {
+                    continue;
+                }
+                $replyCountByRoot[$rootId] = (int) ($replyCountByRoot[$rootId] ?? 0) + 1;
+            }
+            $commentCount++;
+        }
+
+        if ((int) $post->comment_count !== $commentCount) {
+            $post->comment_count = $commentCount;
+            $post->save();
+        }
+        foreach ($comments as $comment) {
+            $count = (string) $comment->root_id === '0' || (string) $comment->root_id === ''
+                ? (int) ($replyCountByRoot[(string) $comment->id] ?? 0)
+                : 0;
+            if ((int) $comment->reply_count !== $count) {
+                $comment->reply_count = $count;
+                $comment->save();
+            }
+        }
     }
 
     public function deleteCommentsByPostId(string $postId): int

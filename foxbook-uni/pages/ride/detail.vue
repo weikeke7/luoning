@@ -42,56 +42,55 @@
 			<view class="card">
 				<view class="section-title">补充说明</view>
 				<view class="content">{{ detail.item.content }}</view>
-			</view>
-
-			<view class="card">
-				<view class="section-title">联系方式</view>
-				<view v-if="detail.item.contact" class="contact-row">
-					<text class="contact-text">{{ detail.item.contact }}</text>
-					<text class="copy-btn" @click="copyContact">复制</text>
-				</view>
-				<view v-else class="contact-login">
-					<text>{{ isLoggedIn ? '该顺风车当前不可查看联系方式。' : '登录后查看发布者联系方式' }}</text>
-					<t-button v-if="!isLoggedIn" size="small" theme="primary" @click="handleLogin">去登录</t-button>
-				</view>
 				<view class="tips">信息撮合仅提供展示，不提供支付、担保或承运服务，请自行核实同行人员与车辆信息。</view>
 			</view>
+
 
 			<view v-if="detail.is_owner && detail.item.status === 10" class="owner-banner">该信息正在审核中（或已下架需重新审核），仅你自己可见。</view>
 			<view v-if="detail.is_owner && detail.item.status === 60 && detail.item.reject_reason" class="reject-banner">驳回原因：{{ detail.item.reject_reason }}</view>
 			<view v-if="detail.is_owner && detail.item.status === 50 && !detail.item.reject_reason" class="owner-banner">该信息已下架，可在“我的顺风车”重新提交审核。</view>
 
-			<view v-if="!detail.is_owner && detail.item.status === 20" class="card">
-				<view class="section-title">留言咨询</view>
-				<textarea v-model="messageContent" class="message-input" maxlength="200" placeholder="想问问能否带行李、具体上车地点？" />
-				<view class="message-actions">
-					<text class="word-count">{{ messageContent.length }}/200</text>
-					<t-button size="small" theme="primary" :loading="sending" :disabled="sending" @click="sendMessage">发送留言</t-button>
-				</view>
-			</view>
 
-			<view v-if="detail.is_owner && [20, 40].includes(detail.item.status)" class="card">
-				<view class="section-title">留言管理</view>
-				<t-button size="small" theme="light" @click="goMessages">查看我的留言</t-button>
+			<view v-if="detail.is_owner && detail.item.contact" class="card">
+				<view class="section-title">我的联系方式</view>
+				<text class="contact-text" user-select>{{ detail.item.contact }}</text>
 			</view>
 
 			<view class="bottom-bar">
-				<view class="bottom-left">
+				<view v-if="detail.is_owner" class="bottom-left">
+					<t-button v-if="[20, 40].includes(detail.item.status)" size="small" theme="primary" @click="goMessages">本次行程留言</t-button>
+				</view>
+				<view v-else class="bottom-left">
 					<view class="action-btn" @click="toggleFavorite">
-						<text class="action-icon">{{ detail.is_favorited ? '★' : '☆' }}</text>
+						<t-icon :name="detail.is_favorited ? 'star-filled' : 'star'" size="38rpx" color="#00a873" />
 						<text class="action-label">{{ detail.is_favorited ? '已收藏' : '收藏' }}</text>
 					</view>
 					<view class="action-btn" @click="goMyMessages">
-						<text class="action-icon">💬</text>
-						<text class="action-label">留言</text>
+						<text style="font-size:38rpx;line-height:1">💬</text>
+						<text class="action-label">历史留言</text>
 					</view>
 				</view>
 				<view class="bottom-right">
-					<t-button v-if="detail.is_owner && detail.item.status === 20" theme="light" size="small" @click="ownerAction('ride/finishRide', '结束顺风车', '结束后将标记为已结束，不再在列表展示，确认继续？', '已结束')">结束</t-button>
-					<t-button v-if="detail.is_owner && [10, 20].includes(detail.item.status)" theme="light" size="small" @click="ownerAction('ride/offShelf', '下架确认', '下架后其他用户将看不到这条信息。', '已下架')">下架</t-button>
-					<t-button v-if="detail.is_owner && [50, 60].includes(detail.item.status)" theme="light" size="small" @click="ownerAction('ride/resubmit', '重新提交审核', '重新提交后需要管理员再次审核通过才会展示。', '已提交审核')">重新提交</t-button>
-					<t-button v-if="detail.is_owner && [10, 40, 50, 60].includes(detail.item.status)" theme="danger" size="small" @click="ownerDelete">删除</t-button>
+					<t-button v-if="detail.is_owner" theme="light" size="small" @click="openManage">更多管理</t-button>
 					<t-button v-if="!detail.is_owner && detail.item.status === 20" theme="primary" size="small" @click="handleLoginOrMessage">联系发布者</t-button>
+				</view>
+			</view>
+			<view v-if="sheetVisible" class="sheet-mask" @click="closeSheet">
+				<view class="sheet" @click.stop>
+					<view class="sheet-title">{{ sheetMode === 'manage' ? '管理顺风车' : '联系发布者' }}</view>
+					<view v-if="sheetMode === 'contact'" class="sheet-contact">
+						<view v-if="detail.item.contact" class="contact-row"><text class="contact-text">{{ detail.item.contact }}</text><text class="copy-btn" @click="copyContact">复制</text></view>
+						<text v-else class="sheet-muted">联系方式暂不可查看，可先发送留言咨询。</text>
+						<textarea v-if="!detail.is_owner && detail.item.status === 20" v-model="messageContent" class="message-input" maxlength="200" placeholder="想问问能否带行李、具体上车地点？" />
+						<t-button v-if="!detail.is_owner && detail.item.status === 20" theme="primary" block :loading="sending" @click="sendMessage">发送留言</t-button>
+					</view>
+					<view v-else class="manage-actions">
+						<t-button v-if="detail.item.status === 20" theme="light" block @click="runSheetAction('ride/finishRide','结束顺风车','结束后将标记为已结束，不再在列表展示，确认继续？','已结束')">结束顺风车</t-button>
+						<t-button v-if="[10,20].includes(detail.item.status)" theme="light" block @click="runSheetAction('ride/offShelf','下架确认','下架后其他用户将看不到这条信息。','已下架')">下架</t-button>
+						<t-button v-if="[50,60].includes(detail.item.status)" theme="light" block @click="runSheetAction('ride/resubmit','重新提交审核','重新提交后需要管理员再次审核通过才会展示。','已提交审核')">重新提交审核</t-button>
+						<t-button v-if="[10,40,50,60].includes(detail.item.status)" theme="danger" block @click="closeSheet(); ownerDelete()">删除顺风车</t-button>
+					</view>
+					<text class="sheet-cancel" @click="closeSheet">取消</text>
 				</view>
 			</view>
 		</view>
@@ -116,6 +115,8 @@ const errorMessage = ref('');
 const messageContent = ref('');
 const sending = ref(false);
 const currentImage = ref(0);
+const sheetVisible = ref(false);
+const sheetMode = ref('contact');
 
 const images = computed(() => ((detail.value?.item?.images) || []).map((key) => utils.imgPath(key, false)));
 const imagesKeys = computed(() => (detail.value?.item?.images) || []);
@@ -216,8 +217,13 @@ function handleLoginOrMessage() {
 		utils.doLogin();
 		return;
 	}
-	uni.pageScrollTo({ scrollTop: 99999, duration: 300 });
+	openContact();
 }
+
+function openContact() { sheetMode.value = 'contact'; sheetVisible.value = true; }
+function openManage() { sheetMode.value = 'manage'; sheetVisible.value = true; }
+function closeSheet() { sheetVisible.value = false; }
+function runSheetAction(url, title, content, successText) { closeSheet(); ownerAction(url, title, content, successText); }
 
 function toggleFavorite() {
 	if (!detail.value) return;
@@ -260,6 +266,7 @@ function sendMessage() {
 			if (res.code === 200) {
 				const item = res.result?.item || res.result || {};
 				const status = Number(item.moderation_status);
+				closeSheet();
 				const messages = { 0: '留言已提交，微信审核中', 1: '留言成功', 2: '留言已提交，待人工复核', 3: '留言未通过审核', 4: '留言检测异常，未公开' };
 				messageContent.value = '';
 				uni.showToast({ title: messages[status] || '留言已提交，等待审核', icon: status === 1 ? 'success' : 'none' });
@@ -325,7 +332,7 @@ function ownerDelete() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #f5f6f8; padding-bottom: 160rpx; }
+.page { min-height: 100vh; background: #f6f7f8; padding-bottom: 160rpx; }
 .state-tip { padding-top: 220rpx; display: flex; flex-direction: column; align-items: center; gap: 24rpx; color: #888; font-size: 28rpx; }
 .gallery { position: relative; background: #111; }
 .swiper { height: 560rpx; }
@@ -337,23 +344,23 @@ function ownerDelete() {
 .card { margin: 20rpx 24rpx 0; background: #fff; border-radius: 24rpx; padding: 26rpx 24rpx; }
 .tag-row { display: flex; align-items: center; gap: 14rpx; }
 .type-tag { padding: 4rpx 16rpx; border-radius: 10rpx; font-size: 22rpx; color: #fff; font-weight: 600; }
-.type-tag.driver { background: #ff6a1f; }
-.type-tag.passenger { background: #2a9d8f; }
+.type-tag.driver { background: #00a873; }
+.type-tag.passenger { background: #087756; }
 .status-tag { padding: 4rpx 16rpx; border-radius: 10rpx; font-size: 22rpx; color: #888; background: #f0f1f3; }
 .title { margin-top: 16rpx; font-size: 36rpx; font-weight: 700; color: #1f2329; line-height: 1.4; }
-.route { margin-top: 22rpx; padding: 22rpx 24rpx; border-radius: 16rpx; background: #fff7ef; }
-.route-point { font-size: 30rpx; font-weight: 600; color: #6d3b1b; }
-.route-arrow { margin: 8rpx 0 8rpx 8rpx; font-size: 24rpx; color: #ff6a1f; }
+.route { margin-top: 22rpx; padding: 22rpx 24rpx; border-radius: 16rpx; background: #e8faf3; }
+.route-point { font-size: 30rpx; font-weight: 600; color: #087756; }
+.route-arrow { margin: 8rpx 0 8rpx 8rpx; font-size: 24rpx; color: #00a873; }
 .info-grid { margin-top: 22rpx; display: flex; flex-wrap: wrap; row-gap: 18rpx; }
 .info-item { width: 50%; display: flex; flex-direction: column; gap: 6rpx; }
 .info-label { font-size: 23rpx; color: #999; }
 .info-value { font-size: 28rpx; color: #333; font-weight: 500; }
-.info-value.fee { color: #ff4d1a; font-weight: 700; }
+.info-value.fee { color: #ff5722; font-weight: 700; }
 .section-title { font-size: 30rpx; font-weight: 600; color: #222; margin-bottom: 14rpx; }
 .content { font-size: 29rpx; line-height: 1.7; color: #444; white-space: pre-wrap; word-break: break-word; }
 .contact-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 18rpx 20rpx; border-radius: 14rpx; background: #f7f8fa; }
 .contact-text { font-size: 30rpx; font-weight: 600; color: #1f2329; word-break: break-all; }
-.copy-btn { padding: 8rpx 22rpx; border-radius: 999rpx; background: #ff6a1f; color: #fff; font-size: 24rpx; flex-shrink: 0; }
+.copy-btn { padding: 8rpx 22rpx; border-radius: 999rpx; background: #00a873; color: #fff; font-size: 24rpx; flex-shrink: 0; }
 .contact-login { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; font-size: 26rpx; color: #888; }
 .tips { margin-top: 16rpx; font-size: 22rpx; line-height: 1.6; color: #b08968; }
 .owner-banner { margin: 20rpx 24rpx 0; padding: 16rpx 22rpx; border-radius: 16rpx; background: #fff7e6; color: #a15c00; font-size: 24rpx; }
@@ -367,4 +374,11 @@ function ownerDelete() {
 .action-icon { font-size: 38rpx; color: #ff6a1f; line-height: 1.1; }
 .action-label { font-size: 20rpx; color: #666; }
 .bottom-right { display: flex; align-items: center; gap: 10rpx; flex-wrap: wrap; justify-content: flex-end; }
+.sheet-mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; display: flex; align-items: flex-end; background: rgba(0,0,0,.42); }
+.sheet { width: 100%; box-sizing: border-box; padding: 30rpx 28rpx calc(24rpx + env(safe-area-inset-bottom)); background: #fff; border-radius: 28rpx 28rpx 0 0; }
+.sheet-title { text-align: center; font-size: 32rpx; font-weight: 700; color: #1f2329; margin-bottom: 24rpx; }
+.sheet-contact { display: flex; flex-direction: column; gap: 18rpx; }
+.sheet-muted { color: #888; font-size: 25rpx; }
+.manage-actions { display: flex; flex-direction: column; gap: 14rpx; }
+.sheet-cancel { display: block; margin-top: 20rpx; padding: 20rpx; text-align: center; color: #666; font-size: 28rpx; }
 </style>

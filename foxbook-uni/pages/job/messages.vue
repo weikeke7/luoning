@@ -43,8 +43,7 @@
 				</view>
 
 				<view v-if="loaded && !list.length && !loading" class="empty">
-					<view class="empty-icon">💬</view>
-					<text>暂时没有留言</text>
+					<q-service-empty emoji="💬" title="暂时没有留言" />
 				</view>
 				<view v-if="loading" class="loading-tip">加载中...</view>
 				<view v-else-if="loaded && !hasMore && list.length" class="end-tip">— 没有更多了 —</view>
@@ -190,14 +189,14 @@ function sendReply(messageId) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #f5f6f8; padding-bottom: 60rpx; }
-.header { padding: 36rpx 24rpx 26rpx; background: linear-gradient(135deg, #fff1e6 0%, #ffe1cc 100%); border-radius: 0 0 32rpx 32rpx; }
-.header-title { font-size: 40rpx; font-weight: 700; color: #7a3b12; }
-.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #b67445; }
+.page { min-height: 100vh; background: #f6f7f8; padding-bottom: 60rpx; }
+.header { padding: 36rpx 24rpx 26rpx; background: #e8faf3; border-radius: 0 0 32rpx 32rpx; }
+.header-title { font-size: 40rpx; font-weight: 700; color: #087756; }
+.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #57766a; }
 .login-wrap { display: flex; flex-direction: column; align-items: center; gap: 24rpx; padding-top: 180rpx; }
 .login-tip { font-size: 28rpx; color: #888; }
 .list-wrap { padding: 22rpx 24rpx 0; display: flex; flex-direction: column; gap: 18rpx; }
-.message-card { padding: 24rpx; background: #fff; border-radius: 22rpx; }
+.message-card { padding: 24rpx; background: #fff; border-radius: 20rpx; }
 .message-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
 .head-left { display: flex; align-items: center; gap: 12rpx; }
 .sender { font-size: 28rpx; font-weight: 600; color: #222; }
@@ -212,7 +211,6 @@ function sendReply(messageId) {
 .reply-box { padding: 16rpx; border-radius: 14rpx; background: #f7f8fa; }
 .reply-input { width: 100%; height: 140rpx; font-size: 27rpx; box-sizing: border-box; }
 .reply-actions { margin-top: 10rpx; display: flex; justify-content: flex-end; gap: 14rpx; }
-.empty { padding: 160rpx 0 60rpx; display: flex; flex-direction: column; align-items: center; gap: 16rpx; color: #888; font-size: 27rpx; }
-.empty-icon { font-size: 90rpx; }
+.empty { padding-bottom: 60rpx; display: flex; flex-direction: column; align-items: center; gap: 16rpx; color: #888; font-size: 27rpx; }
 .loading-tip, .end-tip { padding: 28rpx 0; text-align: center; font-size: 24rpx; color: #aaa; }
 </style>

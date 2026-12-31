@@ -20,7 +20,7 @@
 				</view>
 				<view class="item-main">
 					<view class="title">{{ record.item?.title || '该信息已不可见' }}</view>
-					<view v-if="record.item" class="route">{{ record.item.type_text }} · {{ record.item.depart }} → {{ record.item.destination }}</view>
+				<view v-if="record.item" class="route">{{ record.item.depart }} <t-icon name="chevron-right" size="26rpx" color="#00C885" /> {{ record.item.destination }}</view>
 					<view v-if="record.item" class="meta">{{ formatTime(record.item.depart_time) }} · {{ record.item.seats }}座</view>
 					<view class="bottom-line">
 						<text v-if="record.item" class="fee">{{ record.item.fee > 0 ? '¥' + record.item.fee_yuan : '免费/面议' }}</text>
@@ -30,7 +30,7 @@
 			</view>
 
 			<view v-if="loaded && !list.length && !loading" class="empty">
-				<view class="empty-icon">☆</view>
+				<text style="font-size:72rpx;line-height:1">⭐</text>
 				<text>还没有收藏顺风车</text>
 				<t-button theme="primary" size="small" @click="goRide">去看看</t-button>
 			</view>
@@ -145,9 +145,9 @@ function toggleFavorite(record) {
 
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: #f5f6f8; padding-bottom: 60rpx; }
-.header { padding: 36rpx 24rpx 26rpx; background: linear-gradient(135deg, #fff1e6 0%, #ffe1cc 100%); border-radius: 0 0 32rpx 32rpx; }
-.header-title { font-size: 40rpx; font-weight: 700; color: #7a3b12; }
-.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #b67445; }
+.header { padding: 36rpx 24rpx 26rpx; background: linear-gradient(135deg, #e9fff7, #d6f7eb); border-radius: 0 0 32rpx 32rpx; }
+.header-title { font-size: 40rpx; font-weight: 700; color: #087756; }
+.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #4d8e78; }
 .login-wrap { display: flex; flex-direction: column; align-items: center; gap: 24rpx; padding-top: 180rpx; }
 .login-tip { font-size: 28rpx; color: #888; }
 .list-wrap { padding: 22rpx 24rpx 0; display: flex; flex-direction: column; gap: 20rpx; }
@@ -160,7 +160,7 @@ function toggleFavorite(record) {
 .route { margin-top: 10rpx; font-size: 25rpx; color: #444; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta { margin-top: 8rpx; font-size: 23rpx; color: #888; }
 .bottom-line { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
-.fee { font-size: 29rpx; font-weight: 700; color: #ff4d1a; }
+.fee { font-size: 29rpx; font-weight: 700; color: #ff5722; }
 .empty { padding: 160rpx 0 60rpx; display: flex; flex-direction: column; align-items: center; gap: 16rpx; color: #888; font-size: 27rpx; }
 .empty-icon { font-size: 90rpx; }
 .loading-tip, .end-tip { padding: 28rpx 0; text-align: center; font-size: 24rpx; color: #aaa; }

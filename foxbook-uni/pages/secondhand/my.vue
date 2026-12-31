@@ -6,10 +6,6 @@
 					<t-icon name="star" size="32rpx" color="#f5a623" />
 					<text>我的收藏</text>
 				</view>
-				<view class="top-link" @click="goMessages">
-					<t-icon name="chat" size="32rpx" color="#0fdc78" />
-					<text>我的留言</text>
-				</view>
 			</view>
 			<t-button size="small" theme="primary" @click="goPublish">发布闲置</t-button>
 		</view>
@@ -59,44 +55,13 @@
 							</view>
 							<QModerationStatus :status="record.moderation_status" :reason="record.moderation_reason" type="secondhand" :id="record.id" @updated="updateModeration(record, $event)" />
 						</view>
+						<view class="more-action" @click.stop="openMore(record)">
+							<t-icon name="more" size="36rpx" color="#7a8494" />
+						</view>
 					</view>
 
-					<view class="actions">
+					<view v-if="[20, 40].includes(record.status)" class="actions">
 						<t-button
-							v-if="record.status === 10 || record.status === 20"
-							size="extra-small"
-							variant="outline"
-							@click.stop="handleAction('secondhand/offShelf', record, '下架闲置', '下架后其他用户将看不到这条闲置信息。', '已下架')"
-						>
-							下架
-						</t-button>
-						<t-button
-							v-if="record.status === 50 || record.status === 60"
-							size="extra-small"
-							theme="primary"
-							@click.stop="handleAction('secondhand/resubmit', record, '重新上架', '重新上架后需要管理员再次审核通过才会展示。', '已提交审核')"
-						>
-							重新上架
-						</t-button>
-						<t-button
-							v-if="record.status === 20"
-							size="extra-small"
-							variant="outline"
-							@click.stop="handleAction('secondhand/markSold', record, '标记已售', '标记为已售后将无法继续留言，也不会出现在闲置列表。', '已标记为已售出')"
-						>
-							标记已售
-						</t-button>
-						<t-button
-							v-if="[10, 40, 50, 60].includes(record.status)"
-							size="extra-small"
-							theme="danger"
-							variant="outline"
-							@click.stop="handleAction('secondhand/deleteItem', record, '删除闲置', '删除后关联的收藏和留言会一并删除，且不可恢复。', '删除成功', true)"
-						>
-							删除
-						</t-button>
-						<t-button
-							v-if="[20, 40].includes(record.status)"
 							size="extra-small"
 							variant="outline"
 							@click.stop="goItemMessages(record.id)"
@@ -106,11 +71,7 @@
 					</view>
 				</view>
 
-				<view v-if="!loading && loaded && list.length === 0" class="empty-wrap">
-					<t-icon name="inbox" size="80rpx" color="#bbb" />
-					<text class="empty-text">{{ activeStatus ? '该状态下暂无闲置' : '你还没有发布过闲置' }}</text>
-					<t-button size="small" theme="primary" @click="goPublish">去发布闲置</t-button>
-				</view>
+				<q-service-empty emoji="📦" v-if="!loading && loaded && list.length === 0" :title="activeStatus ? '该状态下暂无闲置' : '你还没有发布过闲置'" />
 
 				<view v-if="list.length > 0" class="loadmore-text">
 					{{ loading ? '加载中...' : (hasMore ? '上拉加载更多' : '没有更多了') }}
@@ -243,6 +204,16 @@ function goItemMessages(itemId) {
 	uni.navigateTo({ url: `/pages/secondhand/messages?item_id=${itemId}` });
 }
 
+function openMore(record) {
+	const actions = [];
+	if (record.status === 10 || record.status === 20) actions.push({ label: '下架闲置', run: () => handleAction('secondhand/offShelf', record, '下架闲置', '下架后其他用户将看不到这条闲置信息。', '已下架') });
+	if (record.status === 20) actions.push({ label: '标记已售', run: () => handleAction('secondhand/markSold', record, '标记已售', '标记为已售后将无法继续留言，也不会出现在闲置列表。', '已标记为已售出') });
+	if (record.status === 50 || record.status === 60) actions.push({ label: '重新上架', run: () => handleAction('secondhand/resubmit', record, '重新上架', '重新上架后需要管理员再次审核通过才会展示。', '已提交审核') });
+	if ([10, 40, 50, 60].includes(record.status)) actions.push({ label: '删除闲置', run: () => handleAction('secondhand/deleteItem', record, '删除闲置', '删除后关联的收藏和留言会一并删除，且不可恢复。', '删除成功') });
+	if (!actions.length) return;
+	uni.showActionSheet({ itemList: actions.map((item) => item.label), success: ({ tapIndex }) => actions[tapIndex]?.run() });
+}
+
 function handleAction(url, record, title, content, successText, backAfter = false) {
 	uni.showModal({
 		title,
@@ -350,8 +321,16 @@ function handleAction(url, record, title, content, successText, backAfter = fals
 }
 
 .card-top {
+	position: relative;
 	display: flex;
 	gap: 20rpx;
+}
+
+.more-action {
+	position: absolute;
+	right: 0;
+	top: 0;
+	padding: 4rpx 0 8rpx 12rpx;
 }
 
 .cover {
@@ -461,6 +440,14 @@ function handleAction(url, record, title, content, successText, backAfter = fals
 	margin-top: 16rpx;
 	padding-top: 16rpx;
 	border-top: 1rpx solid #f2f3f5;
+}
+
+.item-card {
+	box-shadow: 0 4rpx 16rpx rgba(16, 24, 40, .04);
+}
+
+.price {
+	color: #ff5722;
 }
 
 .empty-wrap {

@@ -18,7 +18,7 @@
 
 		<view v-else class="result-wrap">
 			<t-tabs v-model:value="tabIndex" swipeable>
-				<t-tab-panel label="用户" :value="0">
+				<t-tab-panel label="👤 用户" :value="0">
 					<view class="tab-pane">
 						<view v-if="result.users.length" class="user-list">
 							<view
@@ -46,14 +46,14 @@
 					</view>
 				</t-tab-panel>
 
-				<t-tab-panel label="帖子" :value="1">
+				<t-tab-panel label="📄 帖子" :value="1">
 					<view class="tab-pane">
-						<q-post-list v-if="result.posts.length" :postList="result.posts" loadStatus="nomore" />
+						<q-note-feed v-if="result.posts.length" :posts="result.posts" status="nomore" />
 						<q-empty v-else description="暂无相关帖子" />
 					</view>
 				</t-tab-panel>
 
-				<t-tab-panel label="话题" :value="2">
+				<t-tab-panel label="💬 话题" :value="2">
 					<view class="tab-pane">
 						<view v-if="result.discusses.length" class="discuss-list">
 							<view
@@ -153,6 +153,7 @@ function search(showEmptyToast = true) {
 	baseAPI.get('search/query', {
 		keyword: value
 	}).then((res) => {
+		if (value !== keyword.value.trim()) return
 		if (res.code !== 200) {
 			uni.showToast({
 				title: res.message || '搜索失败',
@@ -168,6 +169,7 @@ function search(showEmptyToast = true) {
 		}
 		searched.value = true
 	}).catch(() => {
+		if (value !== keyword.value.trim()) return
 		uni.showToast({
 			title: '搜索失败',
 			icon: 'none'
@@ -200,7 +202,7 @@ function goToDiscuss(id) {
 <style lang="scss" scoped>
 .page {
 	min-height: 100vh;
-	background: #f5f5f5;
+	background: var(--fox-page-bg);
 }
 
 .search-bar {

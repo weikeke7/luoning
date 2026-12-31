@@ -11,6 +11,22 @@ class UserFollowModel extends BaseModel
     protected $table = 'user_follow';
 
     /**
+     * 关注关系中的发起人。
+     */
+    public function follower()
+    {
+        return $this->belongsTo(UsersModel::class, 'user_id');
+    }
+
+    /**
+     * 关注关系中的被关注人。
+     */
+    public function followedUser()
+    {
+        return $this->belongsTo(UsersModel::class, 'follow_user_id');
+    }
+
+    /**
      * 检查用户是否已关注某个用户
      */
     public static function isFollowing($userId, $followUserId)
@@ -18,37 +34,6 @@ class UserFollowModel extends BaseModel
         return self::where('user_id', $userId)
             ->where('follow_user_id', $followUserId)
             ->exists();
-    }
-
-    /**
-     * 关注用户
-     */
-    public static function followUser($userId, $followUserId)
-    {
-        // 检查是否已经关注
-        if (self::isFollowing($userId, $followUserId)) {
-            return false;
-        }
-
-        // 不能关注自己
-        if ($userId === $followUserId) {
-            return false;
-        }
-
-        return self::create([
-            'user_id' => $userId,
-            'follow_user_id' => $followUserId
-        ]);
-    }
-
-    /**
-     * 取消关注用户
-     */
-    public static function unfollowUser($userId, $followUserId)
-    {
-        return self::where('user_id', $userId)
-            ->where('follow_user_id', $followUserId)
-            ->delete();
     }
 
     /**

@@ -83,7 +83,7 @@ class ActivityMessage extends BaseAdminApi
 
             return $this->success([
                 'id' => (string) $activity->id,
-            ], '发送成功');
+            ], '提交成功，正在发送中');
         } catch (\Throwable $e) {
             return $this->fail('发送失败：' . $e->getMessage());
         }
@@ -105,6 +105,59 @@ class ActivityMessage extends BaseAdminApi
         }
 
         return $this->success($activity);
+    }
+
+    public function deleteActivity(Request $request)
+    {
+        try {
+            $params = v::input($request->post(), [
+                'id' => v::stringType()->notEmpty()->setName('活动消息ID'),
+            ]);
+        } catch (ValidationException $e) {
+            return $this->fail($e->getMessage());
+        }
+
+        try {
+            $deletedDeliveries = (new ActivityMessageService())->deleteActivity((string) $params['id']);
+
+            return $this->success(['deleted_deliveries' => $deletedDeliveries], '删除成功');
+        } catch (\Throwable $e) {
+            return $this->fail($e->getMessage());
+        }
+    }
+
+    public function takeOffline(Request $request)
+    {
+        return $this->changeOnlineStatus($request, 'takeOffline', '活动消息已下架');
+    }
+
+    public function putOnline(Request $request)
+    {
+        return $this->changeOnlineStatus($request, 'putOnline', '活动消息已上架');
+    }
+
+    private function changeOnlineStatus(Request $request, string $operation, string $successMessage)
+    {
+        try {
+            $params = v::input($request->post(), [
+                'id' => v::stringType()->notEmpty()->setName('活动消息ID'),
+            ]);
+        } catch (ValidationException $e) {
+            return $this->fail($e->getMessage());
+        }
+
+        try {
+            $service = new ActivityMessageService();
+            $activity = $service->{$operation}((string) $params['id']);
+
+            return $this->success([
+                'id' => (string) $activity->id,
+                'status' => (int) $activity->status,
+                'status_text' => (string) $activity->status_text,
+            ], $successMessage);
+        } catch (\Throwable $e) {
+            return $this->fail($e->getMessage());
+        }
     }
 
     public function searchUsers(Request $request)

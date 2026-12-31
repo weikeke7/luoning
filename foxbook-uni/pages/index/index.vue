@@ -12,7 +12,7 @@
 					aria-role="button"
 					aria-label="打开搜索页面"
 				>
-					<t-icon name="search" size="40rpx" color="#999" />
+					<t-icon name="search" size="34rpx" color="#718580" />
 					<text class="search-entry__placeholder">搜索用户、帖子、话题</text>
 				</navigator>
 			</template>
@@ -32,7 +32,7 @@
 		<t-tabs v-model:value="tabIndex" :space-evenly="false" swipeable @change="handleTabChange">
 			<block v-for="(item, index) in categoryList" :key="item.id || index">
 				<t-tab-panel :label="item.name" :value="index">
-					<q-post-list :postList="item.postList" :loadStatus="loadStatus" @postClick="goToPostDetail"></q-post-list>
+					<QNoteFeed :posts="item.postList" :status="item.status" @retry="getPostList(item)" />
 				</t-tab-panel>
 			</block>
 		</t-tabs>
@@ -44,6 +44,7 @@
 <script setup>
 import { onLoad, onShow, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app';
 import { computed, ref } from 'vue';
+import QNoteFeed from '@/components/q-note-feed/q-note-feed.vue';
 import { baseAPI } from '@/api/index.js';
 import { useSiteStore } from '@/store/site';
 
@@ -57,7 +58,7 @@ const tabIndex = ref(0);
 const categoryList = ref([]);
 // 首页只展示社区内容分类，招聘和二手在“分类”页有独立入口
 const HOME_EXCLUDED_CATEGORY_NAMES = ['求职招聘', '二手闲置'];
-const loadStatus = ref('more');
+let categoryRequest = 0;
 const menuButtonLeft = ref(0);
 const navHorizontalPadding = 24;
 const searchWidth = computed(() => {
@@ -81,13 +82,12 @@ onShow(() => {
 });
 
 onReachBottom(() => {
-	categoryList.value[tabIndex.value].page++;
-	getPostList();
+	const category = categoryList.value[tabIndex.value];
+	if (category?.status === 'more') getPostList(category);
 });
 
 onPullDownRefresh(() => {
-	getCategory();
-	uni.stopPullDownRefresh();
+	getCategory().finally(() => uni.stopPullDownRefresh());
 });
 
 function handleSwiperClick({ index }) {
@@ -125,58 +125,46 @@ function handleSwiperChange({ current }) {
 
 function handleTabChange({ value: index }) {
 	tabIndex.value = index;
-	if (categoryList.value[index].postList.length === 0) {
-		getPostList();
+	const category = categoryList.value[index];
+	if (category && !category.postList.length) getPostList(category);
+}
+
+async function getCategory() {
+	const request = ++categoryRequest;
+	try {
+		const res = await baseAPI.get('category/getList');
+		if (request !== categoryRequest || res.code !== 200) return;
+		const activeId = categoryList.value[tabIndex.value]?.id;
+		const visible = res.result.filter(item => !HOME_EXCLUDED_CATEGORY_NAMES.includes(String(item.name || '').trim()));
+		categoryList.value = [{ id: '', name: '推荐' }, ...visible].map(item => ({
+			...item, postList: [], page: 1, status: 'more'
+		}));
+		tabIndex.value = Math.max(0, categoryList.value.findIndex(item => item.id === activeId));
+		await getPostList(categoryList.value[tabIndex.value]);
+	} catch {
+		uni.showToast({ title: '分类加载失败，请下拉刷新', icon: 'none' });
 	}
 }
 
-function getCategory() {
-	baseAPI.get('category/getList').then((res) => {
-		if (res.code === 200) {
-			categoryList.value = [
-				{
-					id: '',
-					name: '推荐',
-					postList: [],
-					page: 1
-				},
-				...res.result
-					.filter((item) => !HOME_EXCLUDED_CATEGORY_NAMES.includes(String(item.name || '').trim()))
-					.map((item) => ({
-						...item,
-						postList: [],
-						page: 1
-					}))
-			];
-
-			getPostList();
-		}
-	});
-}
-
-function getPostList() {
-	const category = categoryList.value[tabIndex.value];
-	loadStatus.value = 'loading';
-
-	baseAPI
-		.post('post/getListByPage', {
-			page: categoryList.value[tabIndex.value].page || 1,
-			queryForm: {
-				category_id: category?.id || ''
-			}
-		})
-		.then((res) => {
-			if (res.code === 200) {
-				categoryList.value[tabIndex.value].postList = categoryList.value[tabIndex.value].postList.concat(res.result.list);
-				loadStatus.value = res.result.hasMore ? 'more' : 'nomore';
-			}
+async function getPostList(category) {
+	if (!category || category.status === 'loading' || category.status === 'nomore') return;
+	// 只写回发起请求的分类，切换标签、下拉刷新都不会串页。
+	category.status = 'loading';
+	try {
+		const res = await baseAPI.post('post/getListByPage', {
+			page: category.page, queryForm: { category_id: category.id }
 		});
-}
-
-function goToPostDetail(postId) {
-	uni.navigateTo({
-		url: `/pages/post/detail?id=${postId}`
-	});
+		if (res.code !== 200) {
+			category.status = 'error';
+			return;
+		}
+		const seen = new Set(category.postList.map(post => post.id));
+		category.postList.push(...res.result.list.filter(post => !seen.has(post.id)));
+		category.page++;
+		category.status = res.result.hasMore ? 'more' : 'nomore';
+	} catch {
+		category.status = 'error';
+	}
 }
 
 function getLink() {
@@ -204,11 +192,15 @@ function initNavLayout() {
 <style lang="scss" scoped>
 .page {
 	min-height: 100vh;
-	background: #f5f5f5;
+	background: var(--fox-page-bg);
 }
 
 .page-body {
-	padding: 20rpx;
+	padding: 6rpx 12rpx 24rpx;
+	--td-tab-item-color: #66666d;
+	--td-tab-track-width: 40rpx;
+	--td-tab-item-height: 86rpx;
+	--td-tab-border-color: transparent;
 }
 
 .search-entry {
@@ -218,7 +210,7 @@ function initNavLayout() {
 	height: 64rpx;
 	padding: 0 20rpx;
 	border-radius: 999rpx;
-	background: #f5f5f5;
+	background: #f5f5f6;
 }
 
 .search-entry--active {
@@ -227,7 +219,7 @@ function initNavLayout() {
 
 .search-entry__placeholder {
 	margin-left: 12rpx;
-	color: #999;
+	color: #8b8b94;
 	font-size: 28rpx;
 	line-height: 40rpx;
 }
@@ -243,7 +235,7 @@ function initNavLayout() {
 
 :deep(.t-tabs__wrapper) {
 	background-color: transparent;
-	margin-bottom: 20rpx;
+	margin-bottom: 12rpx;
 }
 
 :deep(.t-tabs__item) {

@@ -23,7 +23,7 @@
           我已阅读并同意
           <text class="link-text" @click="openUserAgreement">《用户协议》</text>
           和
-          <text class="link-text" @click="openUserAgreement">《隐私政策》</text>
+          <text class="link-text" @click="openPrivacyPolicy">《隐私政策》</text>
         </view>
       </view>
     </view>
@@ -186,6 +186,12 @@ function onAvatarButtonClick() {
 function openUserAgreement() {
   uni.navigateTo({
     url: '/pages/agreement?id=1'
+  })
+}
+
+function openPrivacyPolicy() {
+  uni.navigateTo({
+    url: '/pages/agreement?id=2'
   })
 }
 </script>

@@ -24,7 +24,11 @@ class ActivityMessagePush implements Consumer
             return;
         }
 
-        if ((int) $activity->status === ActivityMessageModel::STATUS_SENT) {
+        $status = (int) $activity->status;
+        if (in_array($status, [
+            ActivityMessageModel::STATUS_SENT,
+            ActivityMessageModel::STATUS_OFFLINE,
+        ], true)) {
             return;
         }
 

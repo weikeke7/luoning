@@ -14,6 +14,7 @@ use app\model\UserFollowModel;
 use app\model\MessageModel;
 use app\service\MessageService;
 use app\service\RegionService;
+use app\service\UserFollowService;
 use app\service\UserLevelService;
 use Respect\Validation\Exceptions\ValidationException;
 use Respect\Validation\Validator as v;
@@ -37,6 +38,7 @@ class User extends BaseApi
         }
 
         $userData = $user->toArray();
+        $userData = array_merge($userData, (new UserFollowService())->countsFor($userId));
         $userData['level_growth'] = (new UserLevelService())->getGrowth($user);
 
         return $this->success($userData);
@@ -241,21 +243,26 @@ class User extends BaseApi
             return $this->fail('已经关注该用户');
         }
 
-        // 执行关注操作
-        $result = UserFollowModel::followUser($userId, $followUserId);
-        if ($result) {
-            // 发送关注通知消息给被关注用户
+        $result = (new UserFollowService())->follow($userId, $followUserId);
+        if ($result['status'] === 'followed') {
             MessageService::sendMessage(
                 $userId,
                 $followUserId,
                 '关注了你',
                 MessageModel::TYPE_FOLLOW
             );
-            
-            return $this->success(null, '关注成功');
-        } else {
-            return $this->fail('关注失败');
+
+            return $this->success([
+                'is_following' => true,
+                'counts' => $result['counts'] ?? null,
+            ], '关注成功');
         }
+
+        if ($result['status'] === 'already_following') {
+            return $this->fail('已经关注该用户');
+        }
+
+        return $this->fail($result['status'] === 'target_not_found' ? '用户不存在' : '关注失败');
     }
 
     // 取消关注用户
@@ -272,18 +279,19 @@ class User extends BaseApi
         $userId = $this->getUserId();
         $followUserId = $params['follow_user_id'];
 
-        // 检查是否已关注
-        if (!UserFollowModel::isFollowing($userId, $followUserId)) {
+        $result = (new UserFollowService())->unfollow($userId, $followUserId);
+        if ($result['status'] === 'unfollowed') {
+            return $this->success([
+                'is_following' => false,
+                'counts' => $result['counts'] ?? null,
+            ], '取消关注成功');
+        }
+
+        if ($result['status'] === 'not_following') {
             return $this->fail('未关注该用户');
         }
 
-        // 执行取消关注操作
-        $result = UserFollowModel::unfollowUser($userId, $followUserId);
-        if ($result) {
-            return $this->success(null, '取消关注成功');
-        } else {
-            return $this->fail('取消关注失败');
-        }
+        return $this->fail($result['status'] === 'target_not_found' ? '用户不存在' : '取消关注失败');
     }
 
     // 检查关注状态
@@ -330,17 +338,64 @@ class User extends BaseApi
             return $this->fail('用户不存在');
         }
 
-        // 获取用户统计信息
-        $followCount = UserFollowModel::where('user_id', $userId)->count();
-        $fansCount = UserFollowModel::where('follow_user_id', $userId)->count();
-
-        // 添加统计信息到用户数据
+        // 统计信息以关注关系表为准，避免返回用户表中的旧缓存。
         $userData = $user->toArray();
-        $userData['follow_count'] = $followCount;
-        $userData['fans_count'] = $fansCount;
+        $userData = array_merge($userData, (new UserFollowService())->countsFor($userId));
         $userData['level_growth'] = (new UserLevelService())->getGrowth($user);
 
         return $this->success($userData);
+    }
+
+    /**
+     * 获取某用户关注的人。
+     */
+    public function getFollowingList(Request $request): Response
+    {
+        $viewerId = $this->getUserId();
+        try {
+            $params = v::input($request->get(), [
+                'user_id' => v::stringType()->notEmpty()->setName('用户ID'),
+            ]);
+        } catch (ValidationException $e) {
+            return $this->fail($e->getMessage());
+        }
+
+        // 关注与粉丝关系属于个人隐私，只允许账号本人查看。
+        if ((string) $params['user_id'] !== (string) $viewerId) {
+            return $this->fail('只能查看自己的关注和粉丝', 403);
+        }
+
+        $page = max(1, (int) $request->input('page', 1));
+        $pageSize = max(1, min(50, (int) $request->input('pageSize', 20)));
+        $paginate = (new UserFollowService())->following((string) $params['user_id'], $page, $pageSize);
+
+        return $this->dataByPage($paginate);
+    }
+
+    /**
+     * 获取某用户的粉丝。
+     */
+    public function getFansList(Request $request): Response
+    {
+        $viewerId = $this->getUserId();
+        try {
+            $params = v::input($request->get(), [
+                'user_id' => v::stringType()->notEmpty()->setName('用户ID'),
+            ]);
+        } catch (ValidationException $e) {
+            return $this->fail($e->getMessage());
+        }
+
+        // 关注与粉丝关系属于个人隐私，只允许账号本人查看。
+        if ((string) $params['user_id'] !== (string) $viewerId) {
+            return $this->fail('只能查看自己的关注和粉丝', 403);
+        }
+
+        $page = max(1, (int) $request->input('page', 1));
+        $pageSize = max(1, min(50, (int) $request->input('pageSize', 20)));
+        $paginate = (new UserFollowService())->fans((string) $params['user_id'], $page, $pageSize);
+
+        return $this->dataByPage($paginate);
     }
 
     /**

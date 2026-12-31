@@ -553,6 +553,7 @@ class AccountController extends BaseFrontendController
         return PostModel::with(['user', 'poll.options'])
             ->where('user_id', $userId)
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->orderByDesc('is_top')
             ->orderByDesc('top_at')
             ->orderByDesc('created_at')
@@ -587,7 +588,7 @@ class AccountController extends BaseFrontendController
             ->where('to_user_id', $userId)
             ->where(function ($query) {
                 $query->whereDoesntHave('post')
-                    ->orWhereHas('post', static fn ($post) => $post->where('moderation_status', 1));
+                    ->orWhereHas('post', static fn ($post) => $post->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF));
             })
             ->when(!empty($types), function ($query) use ($types) {
                 $query->whereIn('type', $types);
@@ -601,7 +602,7 @@ class AccountController extends BaseFrontendController
             ->where('is_read', 0)
             ->where(function ($query) {
                 $query->whereDoesntHave('post')
-                    ->orWhereHas('post', static fn ($post) => $post->where('moderation_status', 1));
+                    ->orWhereHas('post', static fn ($post) => $post->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF));
             })
             ->selectRaw('type, COUNT(*) as count')
             ->groupBy('type')

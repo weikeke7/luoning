@@ -62,11 +62,7 @@
 				</view>
 			</view>
 
-			<view v-if="!loading && loaded && list.length === 0" class="empty-wrap">
-				<t-icon name="chat" size="80rpx" color="#bbb" />
-				<text class="empty-text">{{ itemId ? '这条闲置还没有收到留言' : '你还没有收到或发出留言' }}</text>
-				<t-button size="small" theme="primary" variant="outline" @click="goBack">返回</t-button>
-			</view>
+			<q-service-empty emoji="💬" v-if="!loading && loaded && list.length === 0" :title="itemId ? '这条闲置还没有收到留言' : '暂无留言'" />
 
 			<view v-if="list.length > 0" class="loadmore-text">
 				{{ loading ? '加载中...' : (hasMore ? '上拉加载更多' : '没有更多了') }}

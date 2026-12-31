@@ -4,7 +4,7 @@
 			class="post-item">
 			<!-- 头部：操作时间 -->
 			<view class="action-info">
-				<text class="time">{{ formatRelativeTime(item.created_at) }}</text>
+				<text class="time">{{ formatRelativeTime(item.post.created_at) }}</text>
 				<text class="action-type" v-if="actionType">{{ actionType }}</text>
 			</view>
 
@@ -51,7 +51,8 @@
 						<view class="number">{{ item.post.comment_count || 0 }}</view>
 					</view>
 					<view class="count-item">
-						<t-icon name="heart" size="32rpx" />
+						<t-icon :name="item.post.is_liked ? 'heart-filled' : 'heart'"
+							:color="item.post.is_liked ? '#ff4757' : '#999'" size="32rpx" />
 						<view class="number">{{ item.post.like_count || 0 }}</view>
 					</view>
 				</view>
@@ -68,6 +69,7 @@ import { formatRelativeTime } from '@/utils/timeFormat.js';
 import utils from '@/utils/utils.js';
 import { getImageTags } from '@/utils/imageTags.js';
 import QImageTags from '@/components/q-image-tags/q-image-tags.vue';
+import { usePostMetricsSync } from '@/utils/postMetricsSync.js';
 
 const props = defineProps({
 	list: {
@@ -84,6 +86,7 @@ const props = defineProps({
 		default: ''
 	}
 });
+usePostMetricsSync(() => props.list.map(item => item.post));
 
 function getPreviewText(post) {
 	const content = post?.content || '';

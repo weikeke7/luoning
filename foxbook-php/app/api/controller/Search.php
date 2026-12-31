@@ -5,6 +5,7 @@ namespace app\api\controller;
 use app\model\DiscussModel;
 use app\model\PostModel;
 use app\model\UsersModel;
+use app\service\PostInteractionService;
 use Respect\Validation\Exceptions\ValidationException;
 use Respect\Validation\Validator as v;
 use support\Request;
@@ -39,6 +40,7 @@ class Search extends BaseApi
 
         $posts = PostModel::with(['user.authTagItems', 'discuss:id,title'])
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->where(function ($query) use ($keyword) {
                 $query->where('title', 'like', '%' . $keyword . '%')
                     ->orWhere('content', 'like', '%' . $keyword . '%');
@@ -48,6 +50,7 @@ class Search extends BaseApi
             ->orderByDesc('created_at')
             ->limit(10)
             ->get();
+        (new PostInteractionService())->annotateViewerState($posts, $this->getUserId(false) ?: null);
 
         $discusses = DiscussModel::with('user')
             ->where('moderation_status', 1)

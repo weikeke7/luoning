@@ -7,6 +7,7 @@
 namespace app\api\controller;
 
 use app\model\DiscussModel;
+use app\model\PostModel;
 use app\service\ImageTagService;
 use app\service\ContentModerationService;
 use Respect\Validation\Exceptions\ValidationException;
@@ -35,7 +36,7 @@ class Discuss extends BaseApi
     protected function buildBaseQuery(): mixed
     {
         return parent::buildBaseQuery()->where('moderation_status', 1)
-            ->withCount(['posts' => fn ($query) => $query->where('moderation_status', 1)]);
+            ->withCount(['posts' => fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)]);
     }
 
     /** 发布话题 */
@@ -98,7 +99,7 @@ class Discuss extends BaseApi
         try {
             $userId = $this->getUserId(false);
             $query = parent::buildBaseQuery()
-                ->withCount(['posts' => fn ($query) => $query->where('moderation_status', 1)])
+                ->withCount(['posts' => fn ($query) => $query->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)])
                 ->where(function ($query) use ($userId) {
                     $query->where('moderation_status', 1);
                     if ($userId) {

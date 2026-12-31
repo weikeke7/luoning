@@ -65,10 +65,14 @@ class ActivityMessageService
             // 发送前必须重新加锁读取，避免多个 worker 同时看到 pending 后重复投递。
             $lockedActivity = ActivityMessageModel::where('id', $activityId)->lockForUpdate()->first();
             if (!$lockedActivity) {
-                throw new RuntimeException('活动消息不存在');
+                // 待发送记录可能在进入队列后被管理员删除，旧队列任务应当安静结束。
+                return;
             }
 
-            if ((int) $lockedActivity->status === ActivityMessageModel::STATUS_SENT) {
+            if (in_array((int) $lockedActivity->status, [
+                ActivityMessageModel::STATUS_SENT,
+                ActivityMessageModel::STATUS_OFFLINE,
+            ], true)) {
                 return;
             }
 
@@ -103,6 +107,73 @@ class ActivityMessageService
                 'failed_reason' => null,
                 'sent_at' => $now,
             ]);
+        });
+    }
+
+    /**
+     * 删除活动时一并移除已投递消息；与 worker 共用活动行锁，避免删除后又补发。
+     */
+    public function deleteActivity(string $activityId): int
+    {
+        return Db::transaction(function () use ($activityId) {
+            $activity = ActivityMessageModel::where('id', $activityId)->lockForUpdate()->first();
+            if (!$activity) {
+                throw new RuntimeException('活动消息不存在或已删除');
+            }
+
+            $deletedDeliveries = MessageModel::where('activity_message_id', $activityId)
+                ->where('type', MessageModel::TYPE_ACTIVITY)
+                ->delete();
+            $activity->delete();
+
+            return $deletedDeliveries;
+        });
+    }
+
+    /**
+     * 下架只改变展示状态，保留投递记录和已读状态，后续上架可以原样恢复。
+     */
+    public function takeOffline(string $activityId): ActivityMessageModel
+    {
+        return Db::transaction(function () use ($activityId) {
+            $activity = ActivityMessageModel::where('id', $activityId)->lockForUpdate()->first();
+            if (!$activity) {
+                throw new RuntimeException('活动消息不存在或已删除');
+            }
+
+            $status = (int) $activity->status;
+            if ($status === ActivityMessageModel::STATUS_OFFLINE) {
+                return $activity;
+            }
+            if ($status !== ActivityMessageModel::STATUS_SENT) {
+                throw new RuntimeException('只有已发送的活动消息可以下架');
+            }
+
+            $activity->update(['status' => ActivityMessageModel::STATUS_OFFLINE]);
+
+            return $activity->fresh();
+        });
+    }
+
+    public function putOnline(string $activityId): ActivityMessageModel
+    {
+        return Db::transaction(function () use ($activityId) {
+            $activity = ActivityMessageModel::where('id', $activityId)->lockForUpdate()->first();
+            if (!$activity) {
+                throw new RuntimeException('活动消息不存在或已删除');
+            }
+
+            $status = (int) $activity->status;
+            if ($status === ActivityMessageModel::STATUS_SENT) {
+                return $activity;
+            }
+            if ($status !== ActivityMessageModel::STATUS_OFFLINE) {
+                throw new RuntimeException('只有已下架的活动消息可以上架');
+            }
+
+            $activity->update(['status' => ActivityMessageModel::STATUS_SENT]);
+
+            return $activity->fresh();
         });
     }
 

@@ -109,7 +109,7 @@ const props = defineProps({
     }
 })
 
-const emits = defineEmits(["action"])
+const emits = defineEmits(["action", "loaded"])
 
 const dataList = ref([])
 const searchParams = ref({})
@@ -146,6 +146,7 @@ function getDataList() {
                 dataList.value = res.result;
                 pagination.total = res.result.length || 0;
             }
+            emits('loaded', dataList.value)
         }
 
         dataLoading.value = false;
@@ -197,6 +198,7 @@ function reset() {
 
 defineExpose({
     refreshData,
+    reload: getDataList,
     search,
     reset
 })

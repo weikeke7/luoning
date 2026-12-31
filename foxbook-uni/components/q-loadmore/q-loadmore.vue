@@ -1,5 +1,5 @@
 <template>
-	<q-empty v-if="list.length === 0" />
+	<q-empty v-if="list.length === 0 && status !== 'loading'" />
 	<view v-else class="load-wrap">
 		<text v-if="status == 'loading'">正在加载...</text>
 		<text v-else-if="status == 'more'">加载更多</text>
@@ -23,8 +23,9 @@ const props = defineProps({
 
 <style lang="scss" scoped>
 .load-wrap {
-	color: #999;
+	padding: 20rpx 0;
+	color: #737b80;
 	text-align: center;
-	font-size: 28rpx;
+	font-size: 24rpx;
 }
 </style>

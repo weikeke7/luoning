@@ -74,49 +74,17 @@
 				<view class="section-title">联系方式</view>
 				<text v-if="showContact" class="contact-text" user-select>{{ detail.item.contact }}</text>
 				<view v-else-if="detail.item.status === 20" class="contact-login">
-					<text class="contact-tip">登录后可查看卖家联系方式</text>
-					<t-button size="small" theme="primary" variant="outline" @click="handleLogin">登录查看</t-button>
+					<text class="contact-tip">登录后可查看联系方式并留言</text>
+					<t-button size="small" theme="primary" variant="outline" @click="handleLogin">去登录</t-button>
 				</view>
 				<text v-else class="contact-tip">该闲置{{ detail.item.status_text }}，联系方式已隐藏。</text>
 			</view>
 
 			<!-- 操作区 -->
-			<view class="card action-card">
+			<view v-if="detail.is_owner || detail.item.status === 20" class="card action-card">
 				<template v-if="detail.is_owner">
 					<view class="owner-actions">
-						<t-button
-							v-if="detail.item.status === 10 || detail.item.status === 20"
-							size="small"
-							variant="outline"
-							@click="ownerOffShelf"
-						>
-							下架
-						</t-button>
-						<t-button
-							v-if="detail.item.status === 50 || detail.item.status === 60"
-							size="small"
-							theme="primary"
-							@click="ownerResubmit"
-						>
-							重新上架
-						</t-button>
-						<t-button
-							v-if="detail.item.status === 20"
-							size="small"
-							variant="outline"
-							@click="ownerMarkSold"
-						>
-							标记已售
-						</t-button>
-						<t-button
-							v-if="[10, 40, 50, 60].includes(detail.item.status)"
-							size="small"
-							variant="outline"
-							theme="danger"
-							@click="ownerDelete"
-						>
-							删除
-						</t-button>
+						<t-button size="small" @click="manageItem">更多管理</t-button>
 						<t-button size="small" theme="primary" variant="outline" @click="goMessages">
 							查看留言（{{ detail.item.message_count || 0 }}）
 						</t-button>
@@ -138,7 +106,7 @@
 			</view>
 
 			<!-- 留言咨询 -->
-			<view class="card message-card">
+			<view v-if="isLoggedIn" class="card message-card">
 				<view class="section-title">留言咨询</view>
 				<template v-if="!detail.is_owner">
 					<template v-if="detail.item.status === 20">
@@ -155,11 +123,7 @@
 								</t-button>
 							</view>
 						</template>
-						<view v-else class="login-message">
-							<text class="contact-tip">登录后可给卖家留言</text>
-							<t-button size="small" theme="primary" variant="outline" @click="handleLogin">登录留言</t-button>
-						</view>
-					</template>
+						</template>
 					<text v-else class="contact-tip">该闲置当前不可留言。</text>
 					<view v-if="isLoggedIn" class="my-message-link" @click="goMyMessages">
 						查看我的留言与回复 ›
@@ -347,6 +311,19 @@ function confirmAction(title, content, onConfirm) {
 	});
 }
 
+function manageItem() {
+	const status = detail.value.item.status;
+	const options = [];
+	if (status === 20) options.push(['标记已售', ownerMarkSold]);
+	if ([10, 20].includes(status)) options.push(['下架', ownerOffShelf]);
+	if ([50, 60].includes(status)) options.push(['重新上架', ownerResubmit]);
+	if ([10, 40, 50, 60].includes(status)) options.push(['删除', ownerDelete]);
+	if (options.length) uni.showActionSheet({
+		itemList: options.map(([label]) => label),
+		success: ({ tapIndex }) => options[tapIndex][1]()
+	});
+}
+
 function ownerOffShelf() {
 	confirmAction('下架闲置', '下架后其他用户将看不到这条闲置信息。', () => {
 		baseAPI.post('secondhand/offShelf', { id: detail.value.item.id })
@@ -441,7 +418,7 @@ function relativeTime(timestamp) {
 <style lang="scss" scoped>
 .page {
 	min-height: 100vh;
-	background: #f5f6f8;
+	background: #f6f7f8;
 	padding-bottom: 60rpx;
 }
 
@@ -531,7 +508,7 @@ function relativeTime(timestamp) {
 }
 
 .price {
-	color: #f5222d;
+	color: #ff5722;
 	font-size: 48rpx;
 	font-weight: 700;
 }

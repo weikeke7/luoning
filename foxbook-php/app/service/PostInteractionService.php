@@ -2,6 +2,8 @@
 
 namespace app\service;
 
+use app\model\FavoritesModel;
+use app\model\LikesModel;
 use app\model\PostModel;
 use support\Db;
 
@@ -24,7 +26,7 @@ class PostInteractionService
             if (!$post) {
                 return ['post' => null, 'active' => false];
             }
-            if ((int) $post->moderation_status !== 1) {
+            if ((int) $post->moderation_status !== 1 || (int) $post->status !== PostModel::STATUS_ON_SHELF) {
                 return ['post' => null, 'active' => false];
             }
 
@@ -70,5 +72,45 @@ class PostInteractionService
 
             return ['post' => $post->fresh(), 'active' => true];
         });
+    }
+
+    /**
+     * 为列表中的帖子补充当前用户的点赞、收藏状态。
+     * 列表页与详情页使用同一组交互字段，避免红心等状态依赖前端猜测。
+     */
+    public function annotateViewerState(iterable $items, ?string $viewerId, ?string $relation = null): void
+    {
+        $posts = [];
+        foreach ($items as $item) {
+            $post = $relation === null ? $item : ($item->{$relation} ?? null);
+            if ($post instanceof PostModel) {
+                $posts[(string) $post->getKey()] = $post;
+            }
+        }
+        if ($posts === []) {
+            return;
+        }
+
+        $postIds = array_keys($posts);
+        // 未登录也返回明确的 false，保持列表与详情字段结构一致。
+        $likedIds = [];
+        $favoriteIds = [];
+        if ($viewerId !== null && $viewerId !== '') {
+            $likedIds = array_flip(LikesModel::where('user_id', $viewerId)
+                ->whereIn('post_id', $postIds)
+                ->pluck('post_id')
+                ->map(fn ($id) => (string) $id)
+                ->all());
+            $favoriteIds = array_flip(FavoritesModel::where('user_id', $viewerId)
+                ->whereIn('post_id', $postIds)
+                ->pluck('post_id')
+                ->map(fn ($id) => (string) $id)
+                ->all());
+        }
+
+        foreach ($posts as $postId => $post) {
+            $post->setAttribute('is_liked', isset($likedIds[$postId]));
+            $post->setAttribute('is_favorited', isset($favoriteIds[$postId]));
+        }
     }
 }

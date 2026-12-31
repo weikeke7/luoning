@@ -1,9 +1,12 @@
 <template>
 	<!-- 个人页已在页头展示用户信息，列表中无需重复显示作者。 -->
-	<q-post-list :post-list="postList" :load-status="loadStatus" :show-author="false" />
+	<view class="profile-feed">
+		<q-note-feed :posts="postList" :status="loadStatus" profile @retry="emit('retry')" />
+	</view>
 </template>
 
 <script setup>
+const emit = defineEmits(['retry']);
 defineProps({
 	postList: {
 		type: Array,
@@ -15,3 +18,7 @@ defineProps({
 	}
 });
 </script>
+
+<style scoped>
+.profile-feed { padding: 14rpx 12rpx; background: var(--fox-page-bg); }
+</style>

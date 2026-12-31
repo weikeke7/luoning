@@ -252,6 +252,7 @@ class HomeController extends BaseFrontendController
     {
         $post = PostModel::with(['user.authTagItems', 'poll.options'])
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->find($id);
         if (!$post) {
             return response('帖子不存在', 404);
@@ -276,6 +277,7 @@ class HomeController extends BaseFrontendController
 
         $relatedPosts = PostModel::with(['user.authTagItems', 'poll.options'])
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->where('id', '<>', $id)
             ->when($post->category_id, function ($query) use ($post) {
                 $query->where('category_id', $post->category_id);
@@ -313,7 +315,8 @@ class HomeController extends BaseFrontendController
 
         $query = PostModel::with(['user.authTagItems', 'poll.options'])
             ->where('user_id', $id)
-            ->where('moderation_status', 1);
+            ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF);
         $total = (clone $query)->count();
 
         $posts = $query
@@ -331,7 +334,8 @@ class HomeController extends BaseFrontendController
             'current_nav' => 'author',
             'author' => $this->formatUser($user),
             'author_stats' => [
-                'post_count' => PostModel::where('user_id', $id)->where('moderation_status', 1)->count(),
+                'post_count' => PostModel::where('user_id', $id)->where('moderation_status', 1)
+                    ->where('status', PostModel::STATUS_ON_SHELF)->count(),
                 'follow_count' => UserFollowModel::where('user_id', $id)->count(),
                 'fans_count' => UserFollowModel::where('follow_user_id', $id)->count(),
                 'likes_count' => (int) ($user->post_thumb_count ?? 0),
@@ -366,7 +370,7 @@ class HomeController extends BaseFrontendController
             return $redirect;
         }
 
-        $post = PostModel::where('moderation_status', 1)->find($id);
+        $post = PostModel::where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)->find($id);
         if (!$post) {
             $this->flashError('帖子不存在。');
 
@@ -392,7 +396,7 @@ class HomeController extends BaseFrontendController
             return $redirect;
         }
 
-        $post = PostModel::where('moderation_status', 1)->find($id);
+        $post = PostModel::where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)->find($id);
         if (!$post) {
             $this->flashError('帖子不存在。');
 
@@ -418,7 +422,7 @@ class HomeController extends BaseFrontendController
             return $redirect;
         }
 
-        $post = PostModel::with('poll')->where('moderation_status', 1)->find($id);
+        $post = PostModel::with('poll')->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)->find($id);
         if (!$post || !$post->poll) {
             $this->flashError('投票不存在。');
 
@@ -450,7 +454,7 @@ class HomeController extends BaseFrontendController
             return $redirect;
         }
 
-        $post = PostModel::where('moderation_status', 1)->find($id);
+        $post = PostModel::where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)->find($id);
         if (!$post) {
             $this->flashError('帖子不存在。');
 
@@ -501,7 +505,7 @@ class HomeController extends BaseFrontendController
             return $redirect;
         }
 
-        $post = PostModel::where('moderation_status', 1)->find($postId);
+        $post = PostModel::where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)->find($postId);
         if (!$post) {
             $this->flashError('帖子不存在。');
 
@@ -573,6 +577,7 @@ class HomeController extends BaseFrontendController
     {
         return PostModel::with(['user.authTagItems', 'discuss', 'poll.options'])
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->selectRaw('*, (case when (view_count + like_count * 3 + favorite_count * 2) >= 20 then 1 else 0 end) as is_featured')
             ->when($categoryId !== '', function ($query) use ($categoryId) {
                 $query->where('category_id', $categoryId);
@@ -621,6 +626,7 @@ class HomeController extends BaseFrontendController
     {
         return PostModel::with(['user.authTagItems', 'poll.options'])
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->orderByDesc('is_top')
             ->orderByDesc('top_at')
             ->orderByDesc('view_count')
@@ -642,10 +648,12 @@ class HomeController extends BaseFrontendController
         $stats = Db::table('discuss')
             ->selectRaw('COUNT(*) as total, COALESCE(SUM(view_count), 0) as views')
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->first();
         $posts = Db::table('post')
             ->whereNotNull('discuss_id')
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->count();
 
         return [
@@ -666,6 +674,7 @@ class HomeController extends BaseFrontendController
             ->selectRaw('discuss_id, COUNT(*) as total')
             ->whereIn('discuss_id', $topicIds)
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->groupBy('discuss_id')
             ->pluck('total', 'discuss_id')
             ->all();

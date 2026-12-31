@@ -10,7 +10,7 @@ export default {
 /*每个页面公共css */
 page {
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-	color: #333333;
+	color: #1f2329;
 	font-size: 32rpx;
 	line-height: 1.6;
 	padding-bottom: env(safe-area-inset-bottom);

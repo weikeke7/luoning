@@ -9,7 +9,7 @@
 
             <!-- 统计信息 -->
             <view class="topic-stats">
-                <text class="stat-item">{{ postList.length }}篇内容</text>
+                <text class="stat-item">{{ total }} 篇内容</text>
                 <text class="stat-item">{{ discussDetail.view_count || 0 }}次浏览</text>
             </view>
 
@@ -51,14 +51,10 @@
         <!-- 话题动态 -->
         <view class="posts-section">
             <view class="section-title">话题动态</view>
-            <q-post-list :postList="postList" :loadStatus="loadStatus" />
+            <q-note-feed :posts="postList" :status="loadStatus" hide-topic @retry="getPostList" />
         </view>
 
-        <!-- 悬浮发布按钮 -->
-        <view class="floating-button" @click="goToPublish">
-            <t-icon name="add" size="20rpx" color="var(--fox-color-on-brand)" />
-            <text class="button-text">发布</text>
-        </view>
+        <q-service-publish label="参与话题" @publish="goToPublish" />
     </view>
 </template>
 
@@ -67,7 +63,6 @@ import { computed, ref, watch } from 'vue';
 import { onLoad, onReachBottom } from '@dcloudio/uni-app';
 import { baseAPI } from '@/api/index.js';
 import utils from '@/utils/utils.js';
-import { formatRelativeTime } from '@/utils/timeFormat.js';
 import { getImageTags } from '@/utils/imageTags.js';
 import QImageTags from '@/components/q-image-tags/q-image-tags.vue';
 
@@ -79,7 +74,8 @@ const avatarImage = computed(() => utils.getAvatarPath(discussDetail.value?.user
 const mediaEntries = ref([]);
 const postList = ref([]);
 const page = ref(1);
-const loadStatus = ref('loading');
+const loadStatus = ref('more');
+const total = ref(0);
 
 // 头像地址变化时重新尝试加载，失败后显示 TDesign 字符头像。
 watch(avatarImage, () => {
@@ -93,8 +89,7 @@ onLoad((options) => {
 });
 
 onReachBottom(() => {
-    page.value += 1;
-    getPostList();
+    if (loadStatus.value === 'more') getPostList();
 });
 
 function handleAvatarError() {
@@ -119,22 +114,26 @@ function previewDiscussMedia(index) {
     utils.previewImage(mediaEntries.value.map((entry) => entry.url), index);
 }
 
-function getPostList() {
+async function getPostList() {
+    if (loadStatus.value === 'loading' || loadStatus.value === 'nomore') return;
     loadStatus.value = 'loading';
-    baseAPI.post('post/getListByPage', {
-        page: page.value,
-        queryForm: {
-            discuss_id: discussId.value
+    try {
+        const res = await baseAPI.post('post/getListByPage', {
+            page: page.value,
+            queryForm: { discuss_id: discussId.value }
+        });
+        if (res.code !== 200 || !Array.isArray(res.result?.list)) {
+            loadStatus.value = 'error';
+            return;
         }
-    }).then((res) => {
-        if (res && res.code === 200) {
-            const newList = (res.result && res.result.list) ? res.result.list : [];
-            postList.value = [...postList.value, ...newList];
-        }
-        loadStatus.value = 'finished';
-    }).catch(() => {
-        loadStatus.value = 'finished';
-    });
+        const { list, hasMore } = res.result;
+        postList.value.push(...list);
+        total.value = res.result.total ?? postList.value.length;
+        page.value += 1;
+        loadStatus.value = hasMore && list.length ? 'more' : 'nomore';
+    } catch {
+        loadStatus.value = 'error';
+    }
 }
 
 function goToPublish() {
@@ -147,12 +146,12 @@ function goToPublish() {
 <style lang="scss" scoped>
 .page-container {
     min-height: 100vh;
-    background: #f8f9fa;
+    background: var(--fox-page-bg);
 }
 
 .topic-section {
     background: #ffffff;
-    padding: 40rpx 30rpx 60rpx 30rpx;
+    padding: 28rpx 30rpx 12rpx;
 }
 
 /* 话题标题 */
@@ -207,7 +206,7 @@ function goToPublish() {
 
 .topic-media {
     margin-bottom: 24rpx;
-    border-radius: 8rpx;
+    border-radius: 20rpx;
     overflow: hidden;
 }
 
@@ -229,46 +228,13 @@ function goToPublish() {
 }
 
 .posts-section {
-    background: #ffffff;
-    margin-top: 24rpx;
-    padding: 40rpx 30rpx;
+    padding: 24rpx 12rpx calc(150rpx + env(safe-area-inset-bottom));
 }
 
 .section-title {
     font-size: 32rpx;
     font-weight: 500;
     color: #212529;
-    margin-bottom: 32rpx;
-}
-
-/* 悬浮发布按钮 */
-.floating-button {
-    position: fixed;
-    bottom: 100rpx;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 999;
-    width: 120rpx;
-    height: 60rpx;
-    border-radius: 30rpx;
-    background-color: var(--fox-color-brand);
-    box-shadow: 0 8rpx 24rpx rgba(15, 220, 120, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.floating-button:hover {
-    transform: translateX(-50%) scale(1.05);
-    box-shadow: 0 12rpx 32rpx rgba(15, 220, 120, 0.4);
-}
-
-.button-text {
-    color: var(--fox-color-on-brand);
-    font-size: 28rpx;
-    font-weight: 500;
-    margin-left: 8rpx;
+    margin: 0 12rpx 18rpx;
 }
 </style>

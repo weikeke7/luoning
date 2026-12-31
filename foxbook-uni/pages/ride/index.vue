@@ -3,7 +3,6 @@
 		<view class="hero">
 			<view class="hero-title">顺风车</view>
 			<view class="hero-desc">找同路人 · 车找人 / 人找车 · 信息撮合</view>
-			<view class="publish-fab" @click="goPublish">＋ 发布顺风车</view>
 		</view>
 
 		<view class="search-bar">
@@ -17,8 +16,8 @@
 		<view class="filter-row">
 			<view class="type-tabs">
 				<text :class="{ active: type === 0 }" @click="changeType(0)">全部</text>
-				<text :class="{ active: type === 1 }" @click="changeType(1)">车找人</text>
-				<text :class="{ active: type === 2 }" @click="changeType(2)">人找车</text>
+				<text :class="{ active: type === 1 }" @click="changeType(1)">🚗 车找人</text>
+				<text :class="{ active: type === 2 }" @click="changeType(2)">🙋 人找车</text>
 			</view>
 			<picker mode="selector" :range="sortLabels" :value="sortIndex" @change="changeSort">
 				<view class="sort-picker">{{ sortLabels[sortIndex] }} ▾</view>
@@ -35,23 +34,19 @@
 				</view>
 				<view class="item-main">
 					<view class="item-title">{{ item.title }}</view>
-					<view class="route">{{ item.depart }} <text class="arrow">→</text> {{ item.destination }}</view>
-					<view class="meta-line">🕒 {{ formatTime(item.depart_time) }} · {{ item.seats }}座</view>
+				<view class="route"><text>{{ item.depart }}</text><t-icon name="chevron-right" size="28rpx" color="#00C885" /><text>{{ item.destination }}</text></view>
+				<view class="meta-line">🕒 {{ formatTime(item.depart_time) }} · {{ item.seats }}座</view>
 					<view class="bottom-line">
 						<text class="fee">{{ item.fee > 0 ? '¥' + item.fee_yuan : '免费/面议' }}</text>
 						<text class="publisher">{{ item.user?.nickname || '用户' }}</text>
 					</view>
 				</view>
 			</view>
-			<view v-if="loaded && !list.length && !loading" class="empty">
-				<view class="empty-icon">🚗</view>
-				<text class="empty-title">暂时没有顺风车信息</text>
-				<text class="empty-desc">悄悄告诉你，走丢的顺风车可不会自己出现。</text>
-				<t-button theme="primary" size="small" @click="goPublish">发布第一条</t-button>
-			</view>
+			<q-service-empty emoji="🚗" v-if="loaded && !list.length && !loading" title="暂时没有顺风车信息" />
 			<view v-if="loading" class="loading-tip">加载中...</view>
 			<view v-else-if="loaded && !hasMore && list.length" class="end-tip">— 没有更多了 —</view>
 		</view>
+		<q-service-publish label="发布顺风车" @publish="goPublish" />
 	</view>
 </template>
 
@@ -165,38 +160,33 @@ function goPublish() {
 
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: #f5f6f8; padding-bottom: 60rpx; }
-.hero { position: relative; padding: 44rpx 32rpx 36rpx; background: linear-gradient(135deg, #fff1e6 0%, #ffe3d1 60%, #ffd7be 100%); border-radius: 0 0 36rpx 36rpx; }
-.hero-title { font-size: 46rpx; font-weight: 700; color: #7a3b12; }
-.hero-desc { margin-top: 10rpx; font-size: 24rpx; color: #b67445; }
-.publish-fab { position: absolute; right: 28rpx; bottom: 32rpx; padding: 16rpx 28rpx; border-radius: 999rpx; background: #ff6a1f; color: #fff; font-size: 26rpx; font-weight: 600; box-shadow: 0 8rpx 20rpx rgba(255, 106, 31, .28); }
+.hero { padding: 44rpx 32rpx 36rpx; background: linear-gradient(135deg, #e9fff7, #d6f7eb); border-radius: 0 0 36rpx 36rpx; }
+.hero-title { font-size: 46rpx; font-weight: 700; color: #087756; }
+.hero-desc { margin-top: 10rpx; font-size: 24rpx; color: #4d8e78; }
 .search-bar { display: flex; align-items: center; gap: 16rpx; padding: 20rpx 24rpx 10rpx; }
 .search-input-wrap { flex: 1; display: flex; align-items: center; gap: 10rpx; height: 76rpx; padding: 0 24rpx; background: #fff; border-radius: 999rpx; box-sizing: border-box; }
 .search-input { flex: 1; font-size: 26rpx; color: #333; }
-.search-btn { height: 76rpx; line-height: 76rpx; padding: 0 22rpx; color: #ff6a1f; font-size: 26rpx; font-weight: 600; }
+.search-btn { height: 76rpx; line-height: 76rpx; padding: 0 22rpx; color: #00a873; font-size: 26rpx; font-weight: 600; }
 .filter-row { display: flex; align-items: center; justify-content: space-between; padding: 12rpx 24rpx 18rpx; }
 .type-tabs { display: flex; gap: 32rpx; }
-.type-tabs .active { color: #ff6a1f; font-weight: 700; font-size: 30rpx; position: relative; }
+.type-tabs .active { color: #00a873; font-weight: 700; font-size: 30rpx; position: relative; }
 .type-tabs text { font-size: 28rpx; color: #666; }
 .sort-picker { padding: 10rpx 20rpx; background: #fff; border-radius: 999rpx; font-size: 24rpx; color: #555; }
 .list-wrap { padding: 0 24rpx; display: flex; flex-direction: column; gap: 20rpx; }
-.ride-card { display: flex; gap: 20rpx; padding: 20rpx; background: #fff; border-radius: 24rpx; }
+.ride-card { display: flex; gap: 20rpx; padding: 20rpx; background: #fff; border-radius: 20rpx; }
 .item-cover-wrap { position: relative; width: 190rpx; height: 170rpx; flex-shrink: 0; border-radius: 16rpx; overflow: hidden; }
 .cover { width: 100%; height: 100%; display: block; }
-.cover-empty { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffe7d6, #ffc9a8); color: #b05c22; font-weight: 700; font-size: 28rpx; }
+.cover-empty { display: flex; align-items: center; justify-content: center; background: #e8faf3; color: #087756; font-weight: 700; font-size: 28rpx; }
 .type-badge { position: absolute; left: 10rpx; bottom: 10rpx; padding: 2rpx 12rpx; border-radius: 8rpx; font-size: 20rpx; color: #fff; }
-.type-badge.driver { background: #ff6a1f; }
-.type-badge.passenger { background: #2a9d8f; }
+.type-badge.driver { background: #00a873; }
+.type-badge.passenger { background: #087756; }
 .item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .item-title { font-size: 30rpx; font-weight: 600; color: #222; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .route { margin-top: 12rpx; font-size: 27rpx; color: #444; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.arrow { color: #ff6a1f; margin: 0 4rpx; }
+.arrow { color: #00C885; margin: 0 4rpx; }
 .meta-line { margin-top: 8rpx; font-size: 23rpx; color: #888; }
 .bottom-line { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
-.fee { font-size: 30rpx; font-weight: 700; color: #ff4d1a; }
+.fee { font-size: 30rpx; font-weight: 700; color: #ff5722; }
 .publisher { font-size: 22rpx; color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.empty { padding: 140rpx 0 60rpx; display: flex; flex-direction: column; align-items: center; gap: 16rpx; }
-.empty-icon { font-size: 96rpx; }
-.empty-title { font-size: 30rpx; color: #444; font-weight: 600; }
-.empty-desc { font-size: 24rpx; color: #999; }
 .loading-tip, .end-tip { padding: 28rpx 0; text-align: center; font-size: 24rpx; color: #aaa; }
 </style>

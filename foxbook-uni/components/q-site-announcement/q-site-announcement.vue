@@ -43,9 +43,9 @@ function openAnnouncement() {
 	margin-bottom: 20rpx;
 	padding: 22rpx 24rpx;
 	border-radius: 20rpx;
-	border: 1rpx solid #ffe0bd;
-	background: linear-gradient(135deg, #fff6e8, #ffffff);
-	box-shadow: 0 4rpx 16rpx rgba(255, 138, 43, 0.08);
+	border: 1rpx solid #daf1e9;
+	background: linear-gradient(135deg, #effbf6, #ffffff);
+	box-shadow: 0 4rpx 16rpx rgba(12, 87, 55, 0.08);
 }
 
 .q-site-announcement--hover {
@@ -60,7 +60,7 @@ function openAnnouncement() {
 	height: 68rpx;
 	flex-shrink: 0;
 	border-radius: 50%;
-	background: #fff0dc;
+	background: #d9f7ec;
 	font-size: 36rpx;
 }
 
@@ -76,7 +76,7 @@ function openAnnouncement() {
 	display: block;
 	font-size: 28rpx;
 	font-weight: 600;
-	color: #3a2c1c;
+	color: #1f2329;
 	line-height: 1.35;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -86,7 +86,7 @@ function openAnnouncement() {
 .q-site-announcement__summary {
 	display: block;
 	font-size: 23rpx;
-	color: #927b60;
+	color: #666e75;
 	line-height: 1.4;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -97,6 +97,6 @@ function openAnnouncement() {
 	flex-shrink: 0;
 	font-size: 24rpx;
 	font-weight: 600;
-	color: #ff7a1a;
+	color: #087756;
 }
 </style>

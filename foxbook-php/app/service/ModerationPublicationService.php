@@ -73,6 +73,10 @@ class ModerationPublicationService
 
     private function publishPost(PostModel $post): void
     {
+        // 下架帖仍可审核通过，但不计入作者公开帖子数，也不发放发布奖励。
+        if ((int) $post->status !== PostModel::STATUS_ON_SHELF) {
+            return;
+        }
         if ($this->wasPublished('post', $post)) {
             return;
         }
@@ -87,19 +91,24 @@ class ModerationPublicationService
     private function publishComment(CommentsModel $comment): void
     {
         $post = PostModel::where('id', $comment->post_id)->lockForUpdate()->first();
-        if (!$post || (int) $post->moderation_status !== 1) {
+        if (!$post || (int) $post->moderation_status !== 1
+            || (int) $post->status !== PostModel::STATUS_ON_SHELF) {
             throw new RuntimeException('关联帖子未通过审核，评论不能公开');
         }
         $root = null;
         if ((string) $comment->root_id !== '0') {
             $root = CommentsModel::where('id', $comment->root_id)->lockForUpdate()->first();
-            if (!$root || (int) $root->moderation_status !== 1 || (string) $root->post_id !== (string) $post->id) {
+            if (!$root || (int) $root->moderation_status !== 1
+                || (int) $root->status !== CommentsModel::STATUS_ON_SHELF
+                || (string) $root->post_id !== (string) $post->id) {
                 throw new RuntimeException('根评论未通过审核，回复不能公开');
             }
         }
         if ((string) $comment->parent_id !== '0') {
             $parent = CommentsModel::where('id', $comment->parent_id)->lockForUpdate()->first();
-            if (!$parent || (int) $parent->moderation_status !== 1 || (string) $parent->post_id !== (string) $post->id) {
+            if (!$parent || (int) $parent->moderation_status !== 1
+                || (int) $parent->status !== CommentsModel::STATUS_ON_SHELF
+                || (string) $parent->post_id !== (string) $post->id) {
                 throw new RuntimeException('父评论未通过审核，回复不能公开');
             }
         }

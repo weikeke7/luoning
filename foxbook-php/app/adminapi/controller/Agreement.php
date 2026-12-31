@@ -13,6 +13,9 @@ use Webman\Http\Request;
 
 class Agreement extends BaseAdminApi
 {
+    // 后台只维护用户协议和隐私政策，避免通过请求参数写入其他协议记录
+    private const AGREEMENT_IDS = ['1', '2'];
+
     public function saveAgreement(Request $request)
     {
         $raw = $request->post();
@@ -27,15 +30,20 @@ class Agreement extends BaseAdminApi
         }
 
         try {
-            $agreement = AgreementModel::find($params['id']);
-            if (!$agreement) {
-                return $this->fail('协议不存在');
+            if (!in_array((string) $params['id'], self::AGREEMENT_IDS, true)) {
+                return $this->fail('不支持的协议类型');
             }
 
-            $agreement->update([
+            $agreement = AgreementModel::find($params['id']);
+            $data = [
                 'title' => $params['title'],
                 'content' => $params['content'],
-            ]);
+            ];
+            if (!$agreement) {
+                AgreementModel::create(array_merge(['id' => $params['id']], $data));
+            } else {
+                $agreement->update($data);
+            }
 
             return $this->success('协议更新成功');
         } catch (\Exception $e) {

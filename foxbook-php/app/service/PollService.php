@@ -140,7 +140,8 @@ class PollService
                 throw new RuntimeException('投票不存在');
             }
             $post = PostModel::where('id', $poll->post_id)->lockForUpdate()->first();
-            if (!$post || (int) $post->moderation_status !== 1) {
+            if (!$post || (int) $post->moderation_status !== 1
+                || (int) $post->status !== PostModel::STATUS_ON_SHELF) {
                 throw new RuntimeException('帖子尚未通过审核');
             }
             if (!$this->isActive($poll)) {

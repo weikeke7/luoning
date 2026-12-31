@@ -4,6 +4,7 @@ namespace app\service;
 
 use app\model\AgreementModel;
 use app\model\CategoryModel;
+use app\model\CommentsModel;
 use app\model\LinkModel;
 use app\model\MessageModel;
 use app\model\PostModel;
@@ -36,6 +37,7 @@ class FrontendPageDataService
         $categoryCountMap = Db::table('post')
             ->selectRaw('category_id, COUNT(*) as total')
             ->where('moderation_status', 1)
+            ->where('status', PostModel::STATUS_ON_SHELF)
             ->whereNotNull('category_id')
             ->groupBy('category_id')
             ->pluck('total', 'category_id')
@@ -132,15 +134,25 @@ class FrontendPageDataService
         }
 
         $this->siteStatsCache = [
-            'post_count' => PostModel::where('moderation_status', 1)->count(),
+            'post_count' => PostModel::where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF)->count(),
             'user_count' => UsersModel::count(),
             'comment_count' => Db::table('comments')
                 ->where('moderation_status', 1)
+                ->where('status', CommentsModel::STATUS_ON_SHELF)
+                ->where(function ($query) {
+                    $query->where('root_id', '0')->orWhereExists(function ($root) {
+                        $root->select(Db::raw(1))->from('comments as root')
+                            ->whereColumn('root.id', 'comments.root_id')
+                            ->where('root.moderation_status', 1)
+                            ->where('root.status', CommentsModel::STATUS_ON_SHELF);
+                    });
+                })
                 ->whereExists(function ($query) {
                     $query->select(Db::raw(1))
                         ->from('post')
                         ->whereColumn('post.id', 'comments.post_id')
-                        ->where('post.moderation_status', 1);
+                        ->where('post.moderation_status', 1)
+                        ->where('post.status', PostModel::STATUS_ON_SHELF);
                 })
                 ->count(),
             'category_count' => CategoryModel::count(),

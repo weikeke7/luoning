@@ -161,18 +161,14 @@ function goToLogin() {
 }
 
 function openUserAgreement() {
-  uni.showModal({
-    title: '用户协议',
-    content: '这里是用户协议的内容...',
-    showCancel: false
+  uni.navigateTo({
+    url: '/pages/agreement?id=1'
   })
 }
 
 function openPrivacyPolicy() {
-  uni.showModal({
-    title: '隐私政策',
-    content: '这里是隐私政策的内容...',
-    showCancel: false
+  uni.navigateTo({
+    url: '/pages/agreement?id=2'
   })
 }
 

@@ -1,13 +1,8 @@
 <template>
 	<view class="page">
 		<view class="header">
-			<view>
-				<view class="header-title">我的招聘</view>
-				<view class="header-sub">管理我发布的招聘信息</view>
-			</view>
+			<view class="header-title">我的招聘</view>
 			<view class="header-actions">
-				<text @click="goFavorites">我的收藏</text>
-				<text @click="goMessages">我的留言</text>
 				<text class="primary" @click="goPublish">发布</text>
 			</view>
 		</view>
@@ -19,8 +14,8 @@
 		</view>
 
 		<view v-else>
-			<view class="my-shortcuts">
-				<t-button size="small" theme="light" @click="goMyApplications">我的报名</t-button>
+			<view class="header-actions history">
+				<text @click="goFavorites">我的收藏</text>
 			</view>
 
 			<scroll-view scroll-x class="status-scroll" :show-scrollbar="false">
@@ -49,21 +44,14 @@
 						<view v-if="item.status === 60 && item.reject_reason" class="reject">驳回原因：{{ item.reject_reason }}</view>
 						<QModerationStatus :status="item.moderation_status" :reason="item.moderation_reason" type="job" :id="item.id" @updated="updateModeration(item, $event)" />
 						<view class="action-row" @click.stop>
-							<t-button v-if="[10, 20].includes(item.status)" size="small" theme="light" @click="handleAction('job/offShelf', item, '下架招聘', '下架后其他用户将看不到这条信息。', '已下架')">下架</t-button>
-							<t-button v-if="[50, 60].includes(item.status)" size="small" theme="light" @click="handleAction('job/resubmit', item, '重新提交审核', '重新提交后需要管理员再次审核通过才会展示。', '已提交审核')">重新提交</t-button>
-							<t-button v-if="item.status === 20" size="small" theme="light" @click="handleAction('job/finishJob', item, '结束招聘', '结束后将标记为已结束，不再在列表展示，确认继续？', '已结束')">结束</t-button>
-							<t-button v-if="[20, 40].includes(item.status)" size="small" theme="primary" @click="goItemApplications(item.id)">报名（{{ item.apply_count || 0 }}）</t-button>
-							<t-button v-if="[20, 40].includes(item.status)" size="small" theme="light" @click="goItemMessages(item.id)">留言</t-button>
-							<t-button v-if="[10, 40, 50, 60].includes(item.status)" size="small" theme="danger" @click="handleAction('job/deleteItem', item, '删除招聘', '删除后关联的收藏、留言和报名会一并删除，且不可恢复。', '删除成功', true)">删除</t-button>
+							<t-button v-if="[20, 40].includes(item.status)" size="small" theme="primary" custom-style="margin: 0;" @click="goItemApplications(item.id)">查看报名</t-button>
+							<t-button v-if="[20, 40].includes(item.status)" size="small" theme="light" custom-style="margin: 0;" @click="goItemMessages(item.id)">查看留言</t-button>
+							<t-button size="small" theme="light" custom-style="margin: 0;" @click="showManagement(item)">更多</t-button>
 						</view>
 					</view>
 				</view>
 
-				<view v-if="loaded && !list.length && !loading" class="empty">
-					<view class="empty-icon">💼</view>
-					<text>{{ activeStatus === '' ? '还没有发布过招聘' : '这个状态下没有信息' }}</text>
-					<t-button theme="primary" size="small" @click="goPublish">去发布</t-button>
-				</view>
+				<q-service-empty emoji="💼" v-if="loaded && !list.length && !loading" :title="activeStatus === '' ? '还没有发布过招聘' : '这个状态下没有信息'" />
 				<view v-if="loading" class="loading-tip">加载中...</view>
 				<view v-else-if="loaded && !hasMore && list.length" class="end-tip">— 没有更多了 —</view>
 			</view>
@@ -207,6 +195,27 @@ function goMyApplications() {
 	uni.navigateTo({ url: '/pages/job/applications' });
 }
 
+function showManagement(item) {
+	const options = [];
+	if ([10, 20].includes(item.status)) {
+		options.push({ label: '下架', run: () => handleAction('job/offShelf', item, '下架招聘', '下架后其他用户将看不到这条信息。', '已下架') });
+	}
+	if ([50, 60].includes(item.status)) {
+		options.push({ label: '重新提交', run: () => handleAction('job/resubmit', item, '重新提交审核', '重新提交后需要管理员再次审核通过才会展示。', '已提交审核') });
+	}
+	if (item.status === 20) {
+		options.push({ label: '结束', run: () => handleAction('job/finishJob', item, '结束招聘', '结束后将标记为已结束，不再在列表展示，确认继续？', '已结束') });
+	}
+	if ([10, 40, 50, 60].includes(item.status)) {
+		options.push({ label: '删除', run: () => handleAction('job/deleteItem', item, '删除招聘', '删除后关联的收藏、留言和报名会一并删除，且不可恢复。', '删除成功', true) });
+	}
+	if (!options.length) return;
+	uni.showActionSheet({
+		itemList: options.map(action => action.label),
+		success: ({ tapIndex }) => options[tapIndex].run()
+	});
+}
+
 function handleAction(url, record, title, content, successText, backAfter = false) {
 	uni.showModal({
 		title,
@@ -235,23 +244,23 @@ function handleAction(url, record, title, content, successText, backAfter = fals
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #f5f6f8; padding-bottom: 60rpx; }
-.header { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 36rpx 24rpx 26rpx; background: linear-gradient(135deg, #fff1e6 0%, #ffe1cc 100%); border-radius: 0 0 32rpx 32rpx; }
-.header-title { font-size: 40rpx; font-weight: 700; color: #7a3b12; }
-.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #b67445; }
-.header-actions { display: flex; align-items: center; gap: 18rpx; font-size: 24rpx; color: #7a3b12; }
-.header-actions .primary { padding: 10rpx 22rpx; border-radius: 999rpx; background: #ff6a1f; color: #fff; font-weight: 600; }
+.page { min-height: 100vh; background: #f6f7f8; padding-bottom: 60rpx; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 36rpx 24rpx 26rpx; background: #e8faf3; border-radius: 0 0 32rpx 32rpx; }
+.header-title { font-size: 40rpx; font-weight: 700; color: #087756; }
+.history { justify-content: space-around; padding: 24rpx; background: #fff; }
+.header-actions { display: flex; align-items: center; gap: 18rpx; font-size: 24rpx; color: #087756; }
+.header-actions .primary { padding: 10rpx 22rpx; border-radius: 999rpx; background: #00C885; color: #fff; font-weight: 600; }
 .login-wrap { display: flex; flex-direction: column; align-items: center; gap: 24rpx; padding-top: 180rpx; }
 .login-tip { font-size: 28rpx; color: #888; }
 .status-scroll { white-space: nowrap; padding: 20rpx 0 8rpx; }
 .status-row { display: flex; gap: 28rpx; padding: 0 24rpx; }
 .status-item { padding: 10rpx 26rpx; border-radius: 999rpx; font-size: 26rpx; color: #666; background: #fff; flex-shrink: 0; }
-.status-item.active { color: #fff; background: #ff6a1f; font-weight: 600; }
+.status-item.active { color: #fff; background: #087756; font-weight: 600; }
 .list-wrap { padding: 16rpx 24rpx 0; display: flex; flex-direction: column; gap: 20rpx; }
-.ride-card { display: flex; gap: 18rpx; padding: 20rpx; background: #fff; border-radius: 22rpx; }
+.ride-card { display: flex; gap: 18rpx; padding: 20rpx; background: #fff; border-radius: 20rpx; }
 .item-cover-wrap { position: relative; width: 170rpx; height: 170rpx; flex-shrink: 0; border-radius: 16rpx; overflow: hidden; }
 .cover { width: 100%; height: 100%; display: block; }
-.cover-empty { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffe7d6, #ffc9a8); color: #b05c22; font-weight: 700; font-size: 26rpx; }
+.cover-empty { display: flex; align-items: center; justify-content: center; background: #e8faf3; color: #087756; font-weight: 700; font-size: 26rpx; }
 .item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12rpx; }
 .title { font-size: 29rpx; font-weight: 600; color: #222; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
@@ -263,8 +272,17 @@ function handleAction(url, record, title, content, successText, backAfter = fals
 .route { margin-top: 10rpx; font-size: 25rpx; color: #444; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta { margin-top: 8rpx; font-size: 23rpx; color: #888; }
 .reject { margin-top: 8rpx; padding: 8rpx 12rpx; border-radius: 10rpx; background: #fff1f0; color: #cf1322; font-size: 22rpx; line-height: 1.5; }
-.action-row { margin-top: auto; padding-top: 14rpx; display: flex; gap: 10rpx; flex-wrap: wrap; }
-.empty { padding: 160rpx 0 60rpx; display: flex; flex-direction: column; align-items: center; gap: 18rpx; color: #888; font-size: 27rpx; }
-.empty-icon { font-size: 90rpx; }
+.action-row {
+	margin-top: auto;
+	padding-top: 14rpx;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12rpx;
+	flex-wrap: wrap;
+	--td-button-small-height: 52rpx;
+	--td-button-small-padding-horizontal: 20rpx;
+	--td-button-small-font: 600 24rpx / 36rpx sans-serif;
+}
 .loading-tip, .end-tip { padding: 28rpx 0; text-align: center; font-size: 24rpx; color: #aaa; }
 </style>

@@ -7,7 +7,9 @@
 
 namespace app\api\controller;
 
+use app\model\ActivityMessageModel;
 use app\model\MessageModel;
+use app\model\PostModel;
 use app\service\ActivityMessageService;
 use app\service\MessageService;
 use Respect\Validation\Exceptions\ValidationException;
@@ -61,9 +63,10 @@ class Message extends BaseApi
     private function buildUnreadQuery(string $userId, int|array|null $type = null)
     {
         $query = MessageModel::where('to_user_id', $userId)->where('is_read', 0);
+        $this->applyVisibleActivityScope($query);
         $query->where(function ($query) {
             $query->whereDoesntHave('post')
-                ->orWhereHas('post', static fn ($post) => $post->where('moderation_status', 1));
+                ->orWhereHas('post', static fn ($post) => $post->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF));
         });
         $this->applyTypeFilter($query, $type);
 
@@ -151,7 +154,9 @@ class Message extends BaseApi
         $newActivity = MessageModel::where([
             ["to_user_id","=", $userId],
             ["type","=", MessageModel::TYPE_ACTIVITY]
-        ])->with('activityMessage')->orderBy('created_at','desc')->first();
+        ])->whereHas('activityMessage', static function ($activity) {
+            $activity->where('status', ActivityMessageModel::STATUS_SENT);
+        })->with('activityMessage')->orderBy('created_at','desc')->first();
 
         if ($newActivity) {
             $newActivity = $this->normalizeMessagePayload($newActivity);
@@ -189,8 +194,11 @@ class Message extends BaseApi
         $query = MessageModel::where('to_user_id', $userId)
             ->with(['user', 'toUser', 'post', 'activityMessage'])
             ->where(function ($query) {
+                $this->applyVisibleActivityScope($query);
+            })
+            ->where(function ($query) {
                 $query->whereDoesntHave('post')
-                    ->orWhereHas('post', static fn ($post) => $post->where('moderation_status', 1));
+                    ->orWhereHas('post', static fn ($post) => $post->where('moderation_status', 1)->where('status', PostModel::STATUS_ON_SHELF));
             })
             ->orderBy('created_at', 'desc');
 
@@ -279,6 +287,19 @@ class Message extends BaseApi
         }
 
         $query->where('type', $type);
+    }
+
+    /**
+     * 活动下架后保留投递记录供重新上架，但不能再出现在用户未读数或消息列表。
+     */
+    private function applyVisibleActivityScope($query): void
+    {
+        $query->where(function ($query) {
+            $query->where('type', '!=', MessageModel::TYPE_ACTIVITY)
+                ->orWhereHas('activityMessage', static function ($activity) {
+                    $activity->where('status', ActivityMessageModel::STATUS_SENT);
+                });
+        });
     }
 
     private function normalizeMessagePayload(MessageModel $message): MessageModel

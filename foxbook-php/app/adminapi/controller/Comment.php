@@ -13,7 +13,7 @@ class Comment extends BaseAdminApi
 {
     protected $dataModel = CommentsModel::class;
     protected array $with = ['user', 'post', 'to_user'];
-    protected array $allowSearch = ['content', 'user_id', 'post_id', 'parent_id', 'root_id', 'to_user_id', 'moderation_status', 'created_at'];
+    protected array $allowSearch = ['content', 'user_id', 'post_id', 'parent_id', 'root_id', 'to_user_id', 'moderation_status', 'status', 'created_at'];
     protected array $searchConfig = [
         'content' => ['type' => 'like'],
         'created_at' => ['type' => 'date_range'],
@@ -130,18 +130,18 @@ class Comment extends BaseAdminApi
         try {
             $params = v::input($request->post(), [
                 'id' => v::stringType()->notEmpty()->setName('评论ID'),
-                'status' => v::intVal()->setName('状态'),
+                'status' => v::intVal()->in([0, 1])->setName('状态'),
             ]);
         } catch (ValidationException $e) {
             return $this->fail($e->getMessage());
         }
 
-        $comment = CommentsModel::find($params['id']);
+        $comment = $this->commentService()->setStatus($params['id'], (int) $params['status']);
         if (!$comment) {
             return $this->fail('评论不存在');
         }
 
-        return $this->fail('当前评论数据结构未包含 status 字段，无法更新状态', 422);
+        return $this->success($comment, (int) $params['status'] === 1 ? '上架成功' : '下架成功');
     }
 
     public function auditContent(Request $request)

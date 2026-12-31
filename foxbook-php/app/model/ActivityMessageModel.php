@@ -15,6 +15,7 @@ class ActivityMessageModel extends BaseModel
     public const STATUS_PENDING = 0;
     public const STATUS_SENT = 1;
     public const STATUS_FAILED = 2;
+    public const STATUS_OFFLINE = 3;
 
     protected $casts = [
         'content_type' => 'integer',
@@ -67,6 +68,7 @@ class ActivityMessageModel extends BaseModel
             self::STATUS_PENDING => '待发送',
             self::STATUS_SENT => '已发送',
             self::STATUS_FAILED => '发送失败',
+            self::STATUS_OFFLINE => '已下架',
             default => '未知',
         };
     }

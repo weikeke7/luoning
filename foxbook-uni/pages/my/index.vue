@@ -9,7 +9,7 @@
 		/>
 		<view v-if="backgroundImage" class="head-bg-mask"></view>
 	</view>
-	<view class="page-content">
+	<view class="page-content" :class="{ 'has-cover': backgroundImage }">
 		<view v-if="userStore.token" class="bg-actions">
 			<view class="bg-action-btn" :class="{ 'bg-action-disabled': backgroundUploading }" @click="handleChooseBackground">
 				<text>{{ backgroundUploading ? '处理中...' : '更换背景' }}</text>
@@ -19,8 +19,8 @@
 			</view>
 		</view>
 		<!-- 基本信息 -->
-		<view v-if="userStore.userInfo" class="user-info" :class="{ 'user-info-on-bg': backgroundImage }">
-			<t-avatar class="user-avatar" size="120rpx" shape="circle"
+		<view v-if="userStore.userInfo" class="user-info">
+			<t-avatar class="user-avatar" size="88rpx" shape="circle"
 				custom-style="--td-avatar-bg-color: #f2f3f5; --td-avatar-content-color: #8c8c8c;"
 				:image="avatarLoadFailed ? '' : avatarImage" @error="handleAvatarError">
 				U
@@ -32,7 +32,7 @@
 						v-if="utils.getUserAuthColor(userStore.userInfo)"
 						:name="utils.userAuthIconName"
 						:color="utils.getUserAuthColor(userStore.userInfo)"
-						size="28rpx"
+						size="24rpx"
 					/>
 					<view
 						v-if="userLevel"
@@ -45,41 +45,42 @@
 				<view class="id">ID:{{ userStore.userInfo.sn }}</view>
 				<view class="intro">{{ userStore.userInfo.introduction || '这人很懒，没有留下什么...' }}</view>
 			</view>
-			<t-icon @click="jumpEditProfile" name="view-list" size="22px" />
+			<view class="profile-action">
+				<t-button theme="primary" size="small" @click="jumpEditProfile">编辑资料</t-button>
+			</view>
 		</view>
 		<view v-else style="padding: 30rpx">
 			<t-button @click="utils.doLogin()" theme="primary" block>登录</t-button>
 		</view>
 		<!-- 统计区块 -->
 		<view class="count-wrap">
-			<view class="count-item">
+			<view class="count-item count-link" hover-class="count-item-hover" @click="openFollowList('following')">
 				<view class="num">{{ userStore.userInfo?.follow_count || 0 }}</view>
 				<view class="desc">关注</view>
 			</view>
-			<view class="count-item">
+			<view class="count-item count-link" hover-class="count-item-hover" @click="openFollowList('fans')">
 				<view class="num">{{ userStore.userInfo?.fans_count || 0 }}</view>
 				<view class="desc">粉丝</view>
 			</view>
 			<view class="count-item">
-				<view class="num">{{ userStore.userInfo?.post_thumb_count || 0 + userStore.userInfo?.post_collect_count
-					|| 0 }}</view>
+				<view class="num">{{ Number(userStore.userInfo?.post_thumb_count || 0) + Number(userStore.userInfo?.post_collect_count || 0) }}</view>
 				<view class="desc">获赞与收藏</view>
 			</view>
 		</view>
 		<!-- 主要内容块 -->
 		<q-my-published v-if="userStore.token && userStore.userInfo" />
-		<view class="content-wrap">
+		<view v-if="userStore.token && userStore.userInfo" class="content-wrap">
 			<!-- tabs -->
 			<t-tabs v-model:value="tabIndex" @change="handleTabChange" swipeable>
 				<block v-for="(item, index) in tabList" :key="index">
 					<t-tab-panel :label="item.title" :value="index">
-						<view class="content">
-							<q-profile-post-list v-if="index === 0" :postList="item.postList"
-								:loadStatus="loadStatus"></q-profile-post-list>
+						<view class="content" :class="{ dynamics: index === 0 }">
+							<q-profile-post-list v-if="index === 0" @retry="loadTabData(0)" :postList="item.postList"
+								:loadStatus="item.status || 'nomore'"></q-profile-post-list>
 							<q-action-list v-else-if="index === 1" :list="item.postList"
-								:loadStatus="loadStatus" actionType="点赞"></q-action-list>
+								:loadStatus="item.status || 'nomore'" actionType="点赞"></q-action-list>
 							<q-action-list v-else-if="index === 2" :list="item.postList"
-								:loadStatus="loadStatus" actionType="收藏"></q-action-list>
+								:loadStatus="item.status || 'nomore'" actionType="收藏"></q-action-list>
 						</view>
 					</t-tab-panel>
 				</block>
@@ -90,7 +91,7 @@
 </template>
 
 <script setup>
-import { onLoad, onShow, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app';
+import { onShow, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app';
 import { computed, ref, watch } from 'vue';
 import { useUserStore } from '@/store/user';
 import { baseAPI } from '@/api/index.js';
@@ -100,7 +101,6 @@ import { uploadImage } from '@/utils/upload.js';
 // 页面公共变量
 const userStore = useUserStore();
 const tabIndex = ref(0);
-const loadStatus = ref('loading');
 const avatarLoadFailed = ref(false);
 const avatarImage = computed(() => utils.getAvatarPath(userStore.userInfo?.avatar));
 const userLevel = computed(() => userStore.userInfo?.level_growth?.level || null);
@@ -147,11 +147,16 @@ const tabList = ref([
 ]);
 
 // 页面生命周期
-onLoad(() => {
-	if (userStore.userInfo) {
-		loadTabData(0);
+watch(() => userStore.userInfo?.id, (id) => {
+	for (const tab of tabList.value) {
+		tab.postList = [];
+		tab.page = 1;
+		tab.status = '';
+		tab.request = null;
 	}
-});
+	tabIndex.value = 0;
+	if (id) loadTabData(0);
+}, { immediate: true });
 
 onShow(() => {
 	if (userStore.userInfo) {
@@ -161,18 +166,11 @@ onShow(() => {
 
 // 下拉刷新
 onPullDownRefresh(() => {
-	// 仅刷新当前标签页数据
-	const currentTab = tabList.value[tabIndex.value];
-	currentTab.page = 1;
-	currentTab.postList = [];
-	loadTabData(tabIndex.value);
+	loadTabData(tabIndex.value, true).finally(() => uni.stopPullDownRefresh());
 });
 
-// 触底加载更多
 onReachBottom(() => {
-	const currentTab = tabList.value[tabIndex.value];
-	currentTab.page++;
-	loadTabData(tabIndex.value);
+	if (tabList.value[tabIndex.value].status === 'more') loadTabData(tabIndex.value);
 });
 
 // 页面公共函数
@@ -298,52 +296,31 @@ function handleClearBackground() {
 
 function handleTabChange({ value: index }) {
 	tabIndex.value = index;
-	const currentTab = tabList.value[index];
-	
-	// 如果当前标签页没有数据，则加载数据
-	if (currentTab.postList.length === 0) {
-		loadTabData(index);
-	}
+	if (!tabList.value[index].status) loadTabData(index);
 }
 
-// 统一加载数据函数
-function loadTabData(index) {
-	loadStatus.value = 'loading';
-	
-	let url = '';
-	switch (index) {
-		case 0:
-			url = 'post/currentUser';
-			break;
-		case 1:
-			url = 'post/likes';
-			break;
-		case 2:
-			url = 'post/favorites';
-			break;
-	}
-	
-	if (!url) return;
-
-	const currentTab = tabList.value[index];
-	
-	baseAPI.get(url, {
-		page: currentTab.page
-	}).then((res) => {
-		if (res.code === 200) {
-			if (currentTab.page === 1) {
-				currentTab.postList = res.result.list;
-			} else {
-				currentTab.postList = currentTab.postList.concat(res.result.list);
-			}
-			loadStatus.value = res.result.hasMore ? 'more' : 'nomore';
+async function loadTabData(index, refresh = false) {
+	const tab = tabList.value[index];
+	if (!userStore.userInfo || (!refresh && ['loading', 'nomore'].includes(tab.status))) return;
+	const url = ['post/currentUser', 'post/likes', 'post/favorites'][index];
+	const page = refresh ? 1 : tab.page;
+	// 刷新或切换账号后，丢弃旧请求，避免把上一批动态追加回来。
+	const request = Symbol();
+	tab.request = request;
+	tab.status = 'loading';
+	try {
+		const res = await baseAPI.get(url, { page });
+		if (tab.request !== request) return;
+		if (res.code !== 200) {
+			tab.status = 'error';
+			return;
 		}
-		// 停止下拉刷新动画
-		uni.stopPullDownRefresh();
-	}).catch(() => {
-		uni.stopPullDownRefresh();
-		loadStatus.value = 'nomore';
-	});
+		tab.postList = page === 1 ? res.result.list : tab.postList.concat(res.result.list);
+		tab.page = page + 1;
+		tab.status = res.result.hasMore ? 'more' : 'nomore';
+	} catch {
+		if (tab.request === request) tab.status = 'error';
+	}
 }
 
 function getUserInfo() {
@@ -360,142 +337,42 @@ function jumpEditProfile() {
 	});
 }
 
+function openFollowList(type) {
+	const userId = userStore.userInfo?.id;
+	if (!userStore.token || !userId) {
+		utils.doLogin();
+		return;
+	}
+	uni.navigateTo({
+		url: `/pages/user/follow-list?user_id=${encodeURIComponent(userId)}&type=${type}`
+	});
+}
+
 </script>
 
 <style lang="scss" scoped>
-.head-bg {
-	width: 100%;
-	height: 500rpx;
-	position: absolute;
-	overflow: hidden;
-	background-image: linear-gradient(rgba($-color-theme, 0.5), #f5f5f5);
-	z-index: 1;
-
-	&.head-bg-custom {
-		background-image: none;
-		background-color: #e9edf2;
-	}
-}
-
-.head-bg-image {
-	width: 100%;
-	height: 100%;
-	display: block;
-}
-
-.head-bg-mask {
-	position: absolute;
-	left: 0;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(255, 255, 255, 0.12) 36%, rgba(245, 245, 245, 0.88) 76%, #f5f5f5 100%);
-}
-
-.page-content {
-	position: relative;
-	z-index: 10;
-	padding-top: calc(var(--status-bar-height) + 120rpx);
-}
+@import '../user/profile-header';
 
 .bg-actions {
 	position: absolute;
 	top: calc(var(--status-bar-height) + 24rpx);
-	right: $base-spacing;
+	left: 24rpx;
 	display: flex;
 	gap: 12rpx;
 	z-index: 20;
 }
 
 .bg-action-btn {
-	padding: 8rpx 22rpx;
+	padding: 6rpx 16rpx;
 	border-radius: 999rpx;
 	background: rgba(0, 0, 0, 0.42);
 	color: #fff;
-	font-size: 24rpx;
+	font-size: 22rpx;
 	line-height: 36rpx;
 }
 
 .bg-action-disabled {
 	opacity: 0.6;
-}
-
-.user-info {
-	padding: $base-spacing;
-	display: flex;
-	align-items: center;
-
-	.right-wrap {
-		flex: 1;
-		margin-left: 20rpx;
-
-		.nickname {
-			font-weight: 600;
-		}
-
-		.nickname-row {
-			display: flex;
-			align-items: center;
-			gap: 6rpx;
-			margin-bottom: 5rpx;
-		}
-
-		.id {
-			font-size: 20rpx;
-			color: #616161;
-		}
-
-		.intro {
-			margin-top: 8rpx;
-			font-size: 24rpx;
-			color: #616161;
-			line-height: 1.4;
-			word-break: break-word;
-		}
-	}
-}
-
-.user-info-on-bg {
-	margin: 0 $base-spacing;
-	padding: 24rpx;
-	border-radius: $base-radius;
-	background: rgba(255, 255, 255, 0.78);
-}
-
-.user-avatar {
-	flex-shrink: 0;
-}
-
-.level-badge {
-	padding: 2rpx 10rpx;
-	border: 1rpx solid;
-	border-radius: 999rpx;
-	font-size: 18rpx;
-	font-weight: 600;
-}
-
-.count-wrap {
-	margin-top: 100rpx;
-	display: flex;
-	align-items: center;
-	// background-color: #fff;
-	border-radius: $base-radius;
-	padding: $base-spacing;
-	margin: $base-spacing;
-
-	.count-item {
-		flex: 1;
-		text-align: center;
-
-		.num {
-			font-weight: 600;
-		}
-
-		.desc {
-			font-size: 24rpx;
-			color: #616161;
-		}
-	}
 }
 
 .content-wrap {
@@ -505,6 +382,7 @@ function jumpEditProfile() {
 	.content {
 		min-height: 60vh;
 		padding: 20rpx;
+		&.dynamics { padding: 0; }
 	}
 }
 

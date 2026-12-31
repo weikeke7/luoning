@@ -93,7 +93,8 @@
 		{
 			"path": "pages/post/detail",
 			"style": {
-				"navigationBarTitleText": "详情-永宁一地通"
+				"navigationBarTitleText": "帖子详情",
+				"navigationStyle": "custom"
 			}
 		},
 		{
@@ -107,6 +108,13 @@
 			"path": "pages/user/profile-edit",
 			"style": {
 				"navigationBarTitleText": "编辑资料"
+			}
+		},
+		{
+			"path": "pages/user/follow-list",
+			"style": {
+				"navigationBarTitleText": "关注",
+				"enablePullDownRefresh": true
 			}
 		},
 		{

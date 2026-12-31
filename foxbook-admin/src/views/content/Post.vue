@@ -21,6 +21,9 @@
          @action="handleAction"
        >
          <template #moderation_status="{ record }"><ContentModeration type="post" :id="record.id" :status="record.moderation_status" @done="dataListRef.refreshData()" /></template>
+        <template #status="{ record }">
+          <a-tag :color="record.status === 1 ? 'green' : 'red'">{{ record.status === 1 ? '上架' : '下架' }}</a-tag>
+        </template>
         <template #content="{ record }">
           <div class="post-content-wrapper">
             <div class="post-text">{{ getSummary(record.content) }}</div>
@@ -51,6 +54,7 @@
           <a-switch
             :checked="record.is_top === 1"
             :loading="topLoadingMap[record.id] === true"
+            :disabled="record.status !== 1"
             checked-children="已置顶"
             un-checked-children="未置顶"
             @change="(checked) => toggleTop(record, checked)"
@@ -69,6 +73,9 @@
           <a-descriptions-item label="标题" :span="2">{{ currentPost.title || '-' }}</a-descriptions-item>
           <a-descriptions-item label="置顶状态">
             {{ currentPost.is_top === 1 ? '已置顶' : '未置顶' }}
+          </a-descriptions-item>
+          <a-descriptions-item label="上架状态">
+            {{ currentPost.status === 1 ? '上架' : '下架' }}
           </a-descriptions-item>
           <a-descriptions-item label="作者">
             {{ currentPost.user?.nickname || '未知用户' }}
@@ -158,6 +165,29 @@ const searchFields = [
     placeholder: '请输入帖子内容关键词'
   },
   {
+    label: '审核状态',
+    prop: 'moderation_status',
+    type: 'select',
+    placeholder: '请选择审核状态',
+    options: [
+      { label: '检测中', value: 0 },
+      { label: '已通过', value: 1 },
+      { label: '待人工复核', value: 2 },
+      { label: '已驳回', value: 3 },
+      { label: '检测异常', value: 4 }
+    ]
+  },
+  {
+    label: '上架状态',
+    prop: 'status',
+    type: 'select',
+    placeholder: '请选择上架状态',
+    options: [
+      { label: '上架', value: 1 },
+      { label: '下架', value: 0 }
+    ]
+  },
+  {
     label: '作者ID',
     prop: 'user_id',
     type: 'input',
@@ -183,6 +213,7 @@ const searchFields = [
 
 const columns = [
   { title: '审核状态', dataIndex: 'moderation_status', width: 150, slot: true },
+  { title: '上架状态', dataIndex: 'status', width: 100, slot: true },
   {
     title: '内容',
     dataIndex: 'content',
@@ -211,9 +242,10 @@ const columns = [
     title: '操作',
     key: 'action',
     type: 'action',
-    width: 160,
+    width: 220,
     options: [
       { title: '查看', key: 'view' },
+      { title: '上架/下架', key: 'toggleStatus' },
       { title: '删除', key: 'delete', type: 'delete' }
     ]
   }
@@ -239,7 +271,30 @@ function handleReset() {
 function handleAction(action, record) {
   if (action.key === 'view') {
     viewDetail(record)
+  } else if (action.key === 'toggleStatus') {
+    toggleStatus(record)
   }
+}
+
+function toggleStatus(record) {
+  const targetStatus = record.status === 1 ? 0 : 1
+  const actionText = targetStatus === 1 ? '上架' : '下架'
+  Modal.confirm({
+    title: `确认${actionText}`,
+    content: targetStatus === 0
+      ? '下架后帖子将从用户端隐藏，内容不会被删除，之后可以重新上架。'
+      : '上架后，审核通过的帖子会重新在用户端展示。',
+    onOk() {
+      return baseAPI.post('post/setStatus', { id: record.id, status: targetStatus }).then((res) => {
+        if (res.code === 200) {
+          message.success(res.message || `${actionText}成功`)
+          dataListRef.value.refreshData()
+        } else {
+          message.error(res.message || `${actionText}失败`)
+        }
+      })
+    }
+  })
 }
 
 function viewDetail(record) {

@@ -19,8 +19,8 @@
 					<view class="message-head">
 						<view class="head-left">
 							<text class="sender">{{ record.from_user?.nickname || '用户' }}</text>
-							<text v-if="record.is_mine" class="tag mine">我发出</text>
-							<text v-else class="tag">收到</text>
+							<text v-if="record.is_mine" class="tag mine">历史留言</text>
+							<text v-else class="tag">收到留言</text>
 						</view>
 						<text class="time">{{ formatTime(record.created_at) }}</text>
 					</view>
@@ -43,7 +43,7 @@
 				</view>
 
 				<view v-if="loaded && !list.length && !loading" class="empty">
-					<view class="empty-icon">💬</view>
+					<text style="font-size:72rpx;line-height:1">💬</text>
 					<text>暂时没有留言</text>
 				</view>
 				<view v-if="loading" class="loading-tip">加载中...</view>
@@ -191,9 +191,9 @@ function sendReply(messageId) {
 
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: #f5f6f8; padding-bottom: 60rpx; }
-.header { padding: 36rpx 24rpx 26rpx; background: linear-gradient(135deg, #fff1e6 0%, #ffe1cc 100%); border-radius: 0 0 32rpx 32rpx; }
-.header-title { font-size: 40rpx; font-weight: 700; color: #7a3b12; }
-.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #b67445; }
+.header { padding: 36rpx 24rpx 26rpx; background: linear-gradient(135deg, #e9fff7, #d6f7eb); border-radius: 0 0 32rpx 32rpx; }
+.header-title { font-size: 40rpx; font-weight: 700; color: #087756; }
+.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #4d8e78; }
 .login-wrap { display: flex; flex-direction: column; align-items: center; gap: 24rpx; padding-top: 180rpx; }
 .login-tip { font-size: 28rpx; color: #888; }
 .list-wrap { padding: 22rpx 24rpx 0; display: flex; flex-direction: column; gap: 18rpx; }

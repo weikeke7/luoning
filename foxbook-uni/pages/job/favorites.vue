@@ -30,8 +30,7 @@
 			</view>
 
 			<view v-if="loaded && !list.length && !loading" class="empty">
-				<view class="empty-icon">☆</view>
-				<text>还没有收藏招聘</text>
+				<q-service-empty emoji="⭐" title="还没有收藏招聘" />
 				<t-button theme="primary" size="small" @click="goJob">去看看</t-button>
 			</view>
 			<view v-if="loading" class="loading-tip">加载中...</view>
@@ -137,24 +136,23 @@ function toggleFavorite(record) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #f5f6f8; padding-bottom: 60rpx; }
-.header { padding: 36rpx 24rpx 26rpx; background: linear-gradient(135deg, #fff1e6 0%, #ffe1cc 100%); border-radius: 0 0 32rpx 32rpx; }
-.header-title { font-size: 40rpx; font-weight: 700; color: #7a3b12; }
-.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #b67445; }
+.page { min-height: 100vh; background: #f6f7f8; padding-bottom: 60rpx; }
+.header { padding: 36rpx 24rpx 26rpx; background: #e8faf3; border-radius: 0 0 32rpx 32rpx; }
+.header-title { font-size: 40rpx; font-weight: 700; color: #087756; }
+.header-sub { margin-top: 6rpx; font-size: 22rpx; color: #57766a; }
 .login-wrap { display: flex; flex-direction: column; align-items: center; gap: 24rpx; padding-top: 180rpx; }
 .login-tip { font-size: 28rpx; color: #888; }
 .list-wrap { padding: 22rpx 24rpx 0; display: flex; flex-direction: column; gap: 20rpx; }
-.ride-card { display: flex; gap: 18rpx; padding: 20rpx; background: #fff; border-radius: 22rpx; }
+.ride-card { display: flex; gap: 18rpx; padding: 20rpx; background: #fff; border-radius: 20rpx; }
 .item-cover-wrap { position: relative; width: 180rpx; height: 180rpx; flex-shrink: 0; border-radius: 16rpx; overflow: hidden; }
 .cover { width: 100%; height: 100%; display: block; }
-.cover-empty { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffe7d6, #ffc9a8); color: #b05c22; font-weight: 700; font-size: 26rpx; }
+.cover-empty { display: flex; align-items: center; justify-content: center; background: #e8faf3; color: #087756; font-weight: 700; font-size: 26rpx; }
 .item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .title { font-size: 29rpx; font-weight: 600; color: #222; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .route { margin-top: 10rpx; font-size: 25rpx; color: #444; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta { margin-top: 8rpx; font-size: 23rpx; color: #888; }
 .bottom-line { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
-.fee { font-size: 29rpx; font-weight: 700; color: #ff4d1a; }
-.empty { padding: 160rpx 0 60rpx; display: flex; flex-direction: column; align-items: center; gap: 16rpx; color: #888; font-size: 27rpx; }
-.empty-icon { font-size: 90rpx; }
+.fee { font-size: 29rpx; font-weight: 700; color: #ff5722; }
+.empty { padding-bottom: 60rpx; display: flex; flex-direction: column; align-items: center; gap: 16rpx; color: #888; font-size: 27rpx; }
 .loading-tip, .end-tip { padding: 28rpx 0; text-align: center; font-size: 24rpx; color: #aaa; }
 </style>

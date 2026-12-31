@@ -23,7 +23,7 @@
 					:class="{ active: activeCategory === '' }"
 					@click="selectCategory('')"
 				>
-					全部
+					📦 全部
 				</view>
 				<view
 					v-for="item in categories"
@@ -53,62 +53,57 @@
 
 		<!-- 列表 -->
 		<view class="list-wrap">
-			<view
-				v-for="item in list"
-				:key="item.id"
-				class="item-card"
-				@click="goDetail(item.id)"
-			>
-				<view class="item-cover-wrap">
-					<image class="item-cover" :src="utils.imgPath(item.images && item.images[0])" mode="aspectFill" />
-					<QImageTags :tags="getImageTags(item.image_tags, item.images && item.images[0])" :limit="1" />
-				</view>
-				<view class="item-info">
-					<view class="item-title">{{ item.title }}</view>
-					<view class="item-price-row">
-						<text class="item-price">¥{{ item.price_yuan }}</text>
-						<text v-if="item.trade_mode_text" class="item-mode">{{ item.trade_mode_text }}</text>
+			<view v-for="(column, side) in columns" :key="side" class="product-column">
+				<view
+					v-for="item in column"
+					:key="item.id"
+					class="item-card"
+					@click="goDetail(item.id)"
+				>
+					<view class="item-cover-wrap" :style="{ height: item.coverHeight + 'rpx' }">
+						<image class="item-cover" :src="utils.imgPath(item.images && item.images[0])" mode="aspectFill" />
+						<QImageTags :tags="getImageTags(item.image_tags, item.images && item.images[0])" :limit="1" />
 					</view>
-					<view class="item-tags">
-						<text class="tag condition">{{ item.condition_text }}</text>
-						<text class="tag region">{{ item.region_text }}</text>
-					</view>
-					<view class="item-foot">
-						<view class="seller">
-							<image
-								class="seller-avatar"
-								:src="utils.getAvatarPath(item.user?.avatar)"
-								mode="aspectFill"
-							/>
-							<text class="seller-name">{{ item.user?.nickname || '匿名用户' }}</text>
+					<view class="item-info">
+						<view class="item-title">{{ item.title }}</view>
+						<view class="item-price-row">
+							<text class="item-price">¥{{ item.price_yuan }}</text>
+							<text v-if="item.trade_mode_text" class="item-mode">{{ item.trade_mode_text }}</text>
 						</view>
-						<text class="item-time">{{ relativeTime(item.created_at) }}</text>
+						<view class="item-tags">
+							<text class="tag condition">{{ item.condition_text }}</text>
+							<text class="tag region">{{ item.region_text }}</text>
+						</view>
+						<view class="item-foot">
+							<view class="seller">
+								<image
+									class="seller-avatar"
+									:src="utils.getAvatarPath(item.user?.avatar)"
+									mode="aspectFill"
+								/>
+								<text class="seller-name">{{ item.user?.nickname || '匿名用户' }}</text>
+							</view>
+							<text class="item-time">{{ relativeTime(item.created_at) }}</text>
+						</view>
 					</view>
 				</view>
 			</view>
+		</view>
 
-			<view v-if="!loading && loaded && list.length === 0" class="empty-wrap">
-				<t-icon name="inbox" size="80rpx" color="#bbb" />
-				<text class="empty-text">还没有找到合适的闲置物品</text>
-				<t-button size="small" theme="primary" variant="outline" @click="goPublish">发布第一件闲置</t-button>
-			</view>
+			<q-service-empty emoji="🛍️" v-if="!loading && loaded && list.length === 0" title="还没有找到合适的闲置物品" />
 
 			<view v-if="list.length > 0" class="loadmore-text">
 				{{ loading ? '加载中...' : (hasMore ? '上拉加载更多' : '没有更多了') }}
 			</view>
-		</view>
 
 		<!-- 发布按钮 -->
-		<view class="publish-fab" @click="goPublish">
-			<t-icon name="add" size="34rpx" color="#fff" />
-			<text>发布闲置</text>
-		</view>
+		<q-service-publish label="发布闲置" @publish="goPublish" />
 	</view>
 </template>
 
 <script setup>
 import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { baseAPI } from '@/api/index.js';
 import utils from '@/utils/utils.js';
 import { getImageTags } from '@/utils/imageTags.js';
@@ -121,6 +116,20 @@ const sort = ref('latest');
 const tradeMode = ref(0);
 
 const list = ref([]);
+// 按封面比例和标题行数估算列高，分页追加时保持已有商品的位置。
+const columns = computed(() => {
+	const result = [[], []];
+	const heights = [0, 0];
+	list.value.forEach((item, index) => {
+		const tags = getImageTags(item.image_tags, item.images?.[0]);
+		const aspect = tags.find(tag => tag.aspect)?.aspect;
+		const coverHeight = aspect ? Math.round(Math.max(260, Math.min(460, 340 / aspect))) : [380, 314, 400, 342][index % 4];
+		const side = heights[0] <= heights[1] ? 0 : 1;
+		result[side].push({ ...item, coverHeight });
+		heights[side] += coverHeight + 220 + (item.title?.length > 10 ? 42 : 0);
+	});
+	return result;
+});
 const page = ref(1);
 const pageSize = 10;
 const hasMore = ref(true);
@@ -322,20 +331,27 @@ function relativeTime(timestamp) {
 }
 
 .list-wrap {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20rpx;
 	padding: 20rpx 24rpx;
 }
 
+.product-column { min-width: 0; }
+
 .item-card {
-	display: flex;
+	margin-bottom: 20rpx;
+	display: block;
+	min-width: 0;
 	background: #fff;
 	border-radius: 20rpx;
-	padding: 20rpx;
-	margin-bottom: 20rpx;
+	overflow: hidden;
+	box-shadow: 0 4rpx 16rpx rgba(16, 24, 40, .04);
 }
 
 .item-cover {
-	width: 210rpx;
-	height: 210rpx;
+	width: 100%;
+	height: 320rpx;
 	flex-shrink: 0;
 	border-radius: 16rpx;
 	background: #f2f3f5;
@@ -343,8 +359,8 @@ function relativeTime(timestamp) {
 
 .item-cover-wrap {
 	position: relative;
-	width: 210rpx;
-	height: 210rpx;
+	width: 100%;
+	height: 320rpx;
 	flex-shrink: 0;
 	border-radius: 16rpx;
 	overflow: hidden;
@@ -358,8 +374,7 @@ function relativeTime(timestamp) {
 }
 
 .item-info {
-	flex: 1;
-	margin-left: 20rpx;
+	padding: 16rpx 16rpx 18rpx;
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
@@ -384,7 +399,7 @@ function relativeTime(timestamp) {
 }
 
 .item-price {
-	color: #f5222d;
+	color: #ff5722;
 	font-size: 34rpx;
 	font-weight: 700;
 }
@@ -454,41 +469,12 @@ function relativeTime(timestamp) {
 	flex-shrink: 0;
 }
 
-.empty-wrap {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	padding: 120rpx 0;
-	gap: 24rpx;
-}
-
-.empty-text {
-	font-size: 26rpx;
-	color: #999;
-}
-
 .loadmore-text {
+	margin-bottom: 140rpx;
 	text-align: center;
 	font-size: 24rpx;
 	color: #999;
 	padding: 20rpx 0;
 }
 
-.publish-fab {
-	position: fixed;
-	right: 32rpx;
-	bottom: calc(48rpx + env(safe-area-inset-bottom));
-	display: flex;
-	align-items: center;
-	gap: 8rpx;
-	height: 88rpx;
-	padding: 0 34rpx;
-	border-radius: 44rpx;
-	background: $-color-theme;
-	color: #fff;
-	font-size: 28rpx;
-	font-weight: 600;
-	box-shadow: 0 8rpx 24rpx rgba(15, 220, 120, 0.35);
-	z-index: 20;
-}
 </style>

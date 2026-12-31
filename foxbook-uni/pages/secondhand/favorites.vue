@@ -37,11 +37,7 @@
 				</view>
 			</view>
 
-			<view v-if="!loading && loaded && list.length === 0" class="empty-wrap">
-				<t-icon name="star" size="80rpx" color="#bbb" />
-				<text class="empty-text">还没有收藏的闲置</text>
-				<t-button size="small" theme="primary" @click="goIndex">去逛逛二手闲置</t-button>
-			</view>
+			<q-service-empty emoji="⭐" v-if="!loading && loaded && list.length === 0" title="还没有收藏的闲置" />
 
 			<view v-if="list.length > 0" class="loadmore-text">
 				{{ loading ? '加载中...' : (hasMore ? '上拉加载更多' : '没有更多了') }}
@@ -234,7 +230,7 @@ function formatDate(timestamp) {
 }
 
 .price {
-	color: #f5222d;
+	color: #ff5722;
 	font-size: 32rpx;
 	font-weight: 700;
 }

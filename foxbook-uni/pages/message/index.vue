@@ -2,21 +2,21 @@
 	<view class="message-category">
 		<t-badge t-class="badge-wrap" :count="likeAndFavoriteCount" :max-count="99">
 			<view class="category-item" @click="jumpMessageList('like_and_favorite')">
-				<image src="/static/m_1.png" class="category-icon"></image>
+				<text class="message-emoji">❤️</text>
 				<text class="category-name">赞和收藏</text>
 			</view>
 		</t-badge>
 
 		<t-badge t-class="badge-wrap" :count="tabbarStore.messageStats.follow_count" :max-count="99">
 			<view class="category-item" @click="jumpMessageList('follow')">
-				<image src="/static/m_2.png" class="category-icon"></image>
+				<text class="message-emoji">🙌</text>
 				<text class="category-name">新增关注</text>
 			</view>
 		</t-badge>
 
 		<t-badge t-class="badge-wrap" :count="tabbarStore.messageStats.comment_count" :max-count="99">
 			<view class="category-item" @click="jumpMessageList('comment')">
-				<image src="/static/m_3.png" class="category-icon"></image>
+				<text class="message-emoji">💬</text>
 				<text class="category-name">评论</text>
 			</view>
 		</t-badge>
@@ -29,12 +29,12 @@
 		>
 			<t-badge :count="tabbarStore.messageStats.system_count" :max-count="99">
 				<view class="message-icon-wrap message-icon-wrap--system">
-					<image src="/static/m_4.png" class="message-icon-image" mode="aspectFit" />
+					<text class="message-emoji">🔔</text>
 				</view>
 			</t-badge>
 			<view class="message-content">
 				<view class="message-head">
-					<text class="message-title">系统消息</text>
+						<text class="message-title">系统通知</text>
 					<text v-if="tabbarStore.messageStats.new_system" class="message-time">
 						{{ formatRelativeTime(tabbarStore.messageStats.new_system?.created_at) }}
 					</text>
@@ -51,12 +51,12 @@
 		>
 			<t-badge :count="tabbarStore.messageStats.activity_count" :max-count="99">
 				<view class="message-icon-wrap message-icon-wrap--activity">
-					<text class="activity-icon">活</text>
+						<text class="message-emoji">🎁</text>
 				</view>
 			</t-badge>
 			<view class="message-content">
 				<view class="message-head">
-					<text class="message-title">活动消息</text>
+						<text class="message-title">活动通知</text>
 					<text v-if="tabbarStore.messageStats.new_activity" class="message-time">
 						{{ formatRelativeTime(tabbarStore.messageStats.new_activity?.created_at) }}
 					</text>
@@ -100,9 +100,11 @@ function jumpMessageList(type) {
 </script>
 
 <style lang="scss" scoped>
+.message-emoji { font-size: 48rpx; line-height: 1; }
 .message-category {
 	display: flex;
-	padding: 20rpx;
+	padding: 24rpx;
+	background: #f6f7f8;
 
 	.category-item {
 		display: flex;
@@ -110,11 +112,6 @@ function jumpMessageList(type) {
 		align-items: center;
 		margin: auto;
 		font-size: 24rpx;
-
-		.category-icon {
-			width: 80rpx;
-			height: 80rpx;
-		}
 
 		.category-name {
 			color: #000;
@@ -127,6 +124,7 @@ function jumpMessageList(type) {
 	display: flex;
 	flex-direction: column;
 	padding: 12rpx 24rpx 32rpx;
+	background: #f6f7f8;
 }
 
 .message-cell {
@@ -136,7 +134,7 @@ function jumpMessageList(type) {
 	align-items: center;
 	padding: 26rpx 24rpx;
 	border: 1rpx solid #edf2f0;
-	border-radius: 28rpx;
+	border-radius: 20rpx;
 	background: #fff;
 	box-shadow: 0 8rpx 24rpx rgba(15, 60, 45, 0.045);
 	transition: opacity 0.15s ease;
@@ -148,12 +146,12 @@ function jumpMessageList(type) {
 
 .message-cell--system {
 	border-color: #e7f1fc;
-	background: linear-gradient(135deg, #f4f9ff 0%, #ffffff 72%);
+	background: #fff;
 }
 
 .message-cell--activity {
 	border-color: #e4f4ec;
-	background: linear-gradient(135deg, #f2fbf7 0%, #ffffff 72%);
+	background: #fff;
 }
 
 .message-cell-hover {
@@ -180,19 +178,6 @@ function jumpMessageList(type) {
 .message-icon-wrap--activity {
 	background: linear-gradient(145deg, #34dc92 0%, #0fbf72 100%);
 	box-shadow: 0 6rpx 16rpx rgba(15, 191, 114, 0.18);
-}
-
-.message-icon-image {
-	display: block;
-	width: 68rpx;
-	height: 68rpx;
-}
-
-.activity-icon {
-	color: #fff;
-	font-size: 38rpx;
-	font-weight: 700;
-	line-height: 1;
 }
 
 .message-content {
