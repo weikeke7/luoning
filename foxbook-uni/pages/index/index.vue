@@ -55,6 +55,8 @@ const splashRef = ref();
 const swiperIdenx = ref(0);
 const tabIndex = ref(0);
 const categoryList = ref([]);
+// 首页只展示社区内容分类，招聘和二手在“分类”页有独立入口
+const HOME_EXCLUDED_CATEGORY_NAMES = ['求职招聘', '二手闲置'];
 const loadStatus = ref('more');
 const menuButtonLeft = ref(0);
 const navHorizontalPadding = 24;
@@ -138,11 +140,13 @@ function getCategory() {
 					postList: [],
 					page: 1
 				},
-				...res.result.map((item) => ({
-					...item,
-					postList: [],
-					page: 1
-				}))
+				...res.result
+					.filter((item) => !HOME_EXCLUDED_CATEGORY_NAMES.includes(String(item.name || '').trim()))
+					.map((item) => ({
+						...item,
+						postList: [],
+						page: 1
+					}))
 			];
 
 			getPostList();
